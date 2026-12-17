@@ -94,9 +94,46 @@ Bidragen dag för dag finns i GitHubs andra API, GraphQL. Det kräver en token, 
 
 Funktionen är redan skriven. Ni behöver inte kunna GraphQL. För er adapter är `/api/github` en vanlig adress som svarar med JSON, och svaret är data utifrån som ska kontrolleras som allt annat.
 
-## Fördela arbetet
+# När är ni klara?
 
-Första dagen: gör en liten sak tillsammans innan ni delar upp er. Lägg till en ny siffra hela vägen, från en funktion i domänen till sidan. Då har alla sett hur delarna hänger ihop. [kom-igang.md](kom-igang.md) visar hur, steg för steg.
+Ni är klara när allt i listan stämmer. Då är kraven för G uppfyllda, och ni kan sluta.
+
+## Appen
+
+- [ ] `/#/u/namn` visar ett riktigt år från GitHub: antal bidrag, längsta svit, bästa dag och mest använda språk.
+- [ ] En text från modellen visas. Svarar modellen inte syns siffrorna ändå.
+- [ ] Ett år går att spara. `/#/sparade` listar de sparade åren, och de finns kvar efter omladdning.
+- [ ] Ett ogiltigt namn, ett namn som inte finns och en okänd adress ger en begriplig sida, inte en tom.
+- [ ] Appen är publicerad på Netlify och fungerar där.
+
+## Koden
+
+- [ ] `npm run check` visar inga fel.
+- [ ] Statistiken räknas fram i domänen, med rena funktioner.
+- [ ] Inga bibliotek eller ramverk körs i webbläsaren.
+- [ ] GitHub och skribenten har var sin falsk och riktig adapter, och appen går att köra med båda.
+- [ ] De sparade åren ligger bakom en egen port.
+- [ ] Svaret från GitHub, svaret från modellen, det som läses från `localStorage` och namnet i adressen kontrolleras innan de används.
+- [ ] Inga nycklar finns i `dist/` efter `npm run build`.
+
+## Inlämningen
+
+- [ ] README:n förklarar hur appen körs och har minst ett arkitekturbeslut per person.
+- [ ] Repot är taggat senast **lördag 2 januari kl. 23.59**.
+
+---
+
+## Gör den till er egen (frivilligt)
+
+Startrepot visar grunden. Några idéer:
+
+- [ ] Kontrollera modellens text: om den skriver en siffra som inte finns i fakta visas inte texten.
+- [ ] Låt användaren välja ton, till exempel hyllning eller roast.
+- [ ] Fler insikter, till exempel vilken månad som var bäst.
+- [ ] Jämför två år på `/jamfor/:a/:b`.
+- [ ] Använd sparade år som cache, så att appen gör färre anrop till GitHub.
+- [ ] Byt routern från hash (`/#/u/anna`) till History API (`/u/anna`). Vad behöver då ändras i `netlify.toml`?
+- [ ] En egen design, till exempel som en berättelse i flera steg.
 
 ## Gör den till er egen
 
