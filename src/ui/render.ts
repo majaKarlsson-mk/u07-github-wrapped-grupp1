@@ -34,11 +34,11 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number): void {
+export function renderYear(root: HTMLElement, login: string, total: number, activeDays: number): void {
   const number = text("p", `${total} bidrag`);
   number.className = "number";
 
-  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"));
+  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"), text("p", `${activeDays} aktiva dagar`));
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {

@@ -9,3 +9,7 @@ import type { Day } from "./year";
 export function total(days: Day[]): number {
   return days.reduce((sum, day) => sum + day.count, 0);
 }
+
+export function activeDays(days: Day[]): number {
+  return days.filter(day => day.count > 0).length;
+}
