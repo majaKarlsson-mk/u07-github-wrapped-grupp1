@@ -1,18 +1,20 @@
 // Det som syns på sidan. UI:t vet inte varifrån datan kommer.
 // Text utifrån sätts med textContent, aldrig med innerHTML.
 
-function text(tag: string, content: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.textContent = content;
-  return element;
-}
+// function text(tag: string, content: string): HTMLElement {
+//   const element = document.createElement(tag);
+//   element.textContent = content;
+//   return element;
+// }
 
-function link(content: string, href: string): HTMLAnchorElement {
-  const element = document.createElement("a");
-  element.textContent = content;
-  element.href = href;
-  return element;
-}
+// function link(content: string, href: string): HTMLAnchorElement {
+//   const element = document.createElement("a");
+//   element.textContent = content;
+//   element.href = href;
+//   return element;
+// }
+
+import { link, text } from "./components"
 
 export function renderForm(root: HTMLElement, onSubmit: (login: string) => void): void {
   const input = document.createElement("input");
@@ -34,11 +36,10 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number, activeDays: number): void {
-  const number = text("p", `${total} bidrag`);
-  number.className = "number";
 
-  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"), text("p", `${activeDays} aktiva dagar`));
+
+export function renderYear(root: HTMLElement, login: string, sections: HTMLElement[]): void {
+  root.replaceChildren(text("h1", `${login}, året i kod`), ...sections, link("Ett år till", "#/"));
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
