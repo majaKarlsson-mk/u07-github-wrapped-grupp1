@@ -14,3 +14,14 @@ export type Writer = {
 };
 
 // Porten för de sparade åren skriver ni själva.
+export type SavedYear = {
+  year: Year;
+  savedAt: string;
+}
+
+export type SavedYears = {
+  list(): SavedYear[];
+  get(login: string): SavedYear | undefined;
+  save(year: Year): void;
+  remove(login: string): void;
+}
