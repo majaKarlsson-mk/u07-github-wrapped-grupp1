@@ -4,6 +4,29 @@ Skrivet för: hela gruppen. Texten är tänkt att klistras in i en .md-fil och l
 
 # Plan: Året i kod (u07)
 
+## Status för fas 0 (kontrollerad 17 dec)
+
+| Ticket | Status |
+|---|---|
+| T0-1 Skelett för årsvyn | **Klar.** `renderYear` tar emot `sections`, `components.ts` och `stats.view.ts` finns, och `npm run check` visar inga fel. Pushad till `main` |
+| T0-2 Porten för sparade år | **Nästan klar.** `SavedYear` och `SavedYears` finns i `ports.ts` och är committade, men **inte pushade** |
+| T0-3 Uppsättning av repot | **Delvis klar.** Se listan nedan |
+
+Kvar att göra innan delarna börjar:
+
+- [ ] **Pusha T0-2.** Commiten `ac70e31` finns bara lokalt: `git push`
+- [ ] **Slå på regeln för `main`.** Det finns en ruleset som heter `main` och kräver PR, men den står på `Disabled`. Settings → Rules → Rulesets → main → Enforcement status: **Active**. Därför har commits hittills kunnat gå direkt till `main` utan PR
+- [ ] **Skapa etiketterna** `del-A`, `del-B`, `del-C`, `del-D`, `team`, `blockerad`. Ingen av dem finns än
+- [ ] **Skapa ett issue per ticket.** Repot har inga issues än. Tavlan i Projects är inte kontrollerad
+- [ ] **Skriv besluten i `ports.ts`** som kommentarer: namn jämförs med `toLowerCase()`, cachen gäller i 1 timme, bara sparade år cachas. Ersätt också raden `// Porten för de sparade åren skriver ni själva.`
+- [ ] **Städa bort utkommenterad kod:** gamla `text` och `link` överst i `src/ui/render.ts`, det gamla anropet `// renderYear(app, year.login, total(...` och kommentaren `// HTML Array med funktioner ...` i `src/main.ts`
+- [ ] **Lägg in platshållarna** i `sections` i `showYear`: `// C: statistiken`, `// A: kartan`, `// B: texten från skribenten`, `// D: spara-knappen`, med en tomrad mellan varje. De minskar risken för krockar när alla lägger till sina rader
+- [ ] **Var och en:** egen `.env` och rätt `user.email` i git. Kontrollerat för en person, inte för resten av gruppen
+
+Filen heter `src/ui/stats.view.ts`, med punkt, inte `stats-view.ts` som det står i beskrivningen av T0-1. Det fungerar, men andra filer i repot använder bindestreck (`github-fake.ts`). Bestäm er för en stil.
+
+---
+
 ## Svar på frågorna om statistiken
 
 | # | Statistik | Vad det betyder här | Var datan finns | Svar i det falska året |
@@ -46,6 +69,7 @@ Skrivet för: hela gruppen. Texten är tänkt att klistras in i en .md-fil och l
 ```
 T0-1 Skelett för årsvyn ──┬──> alla UI-tickets (A6, B1, C5, D3)
 T0-2 Porten SavedYears ───┴──> D2, D3, D4
+D2 localStorage + A3 välj adapter ──> D5 sparade år som cache
 A1 parseYear ──> A2 githubLive ──> A3 välj adapter ──> A4 felsidor
 A5 kalender (domän) ──> A6 karta (UI)
 C1–C4 statistik ··> B2 fakta   (mjukt beroende: B2 kan börja med total och activeDays)
@@ -54,7 +78,7 @@ A2 + B3 ──> E1 Netlify fungerar fullt ut (publiceringen kan sättas upp reda
 Allt ──> E3 README, E5 tagg
 ```
 
-**Hårda beroenden** (måste vara mergade först): T0-1, T0-2, A1 före A2, A2 före A3/A4, A5 före A6, B1 före B4.
+**Hårda beroenden** (måste vara mergade först): T0-1, T0-2, A1 före A2, A2 före A3/A4, A5 före A6, B1 före B4, D2 och A3 före D5.
 **Mjuka beroenden** (går att börja med en låtsasversion): B2 väntar på C1–C4, A6 kan testas med de 14 falska dagarna.
 
 ---
@@ -70,18 +94,20 @@ Allt ──> E3 README, E5 tagg
 - **Klart när:** sidan visar samma sak som innan, `npm run check` ger inga fel och ändringen är mergad till `main`.
 
 ### T0-2 Porten för sparade år
-**Blockerar:** D2–D4. **Vem:** D leder, alla godkänner.
-- Skriv typen `SavedYears` i `src/domain/ports.ts`. Förslag:
+**Blockerar:** D2–D5. **Vem:** D leder, alla godkänner.
+- Gruppen har bestämt: **hela året sparas**, så att de sparade åren kan användas som cache (D5).
+- Skriv typerna i `src/domain/ports.ts`:
   ```ts
-  export type SavedYear = { login: string; savedAt: string };
+  export type SavedYear = { year: Year; savedAt: string };
   export type SavedYears = {
     list(): SavedYear[];
-    save(login: string): void;
+    get(login: string): SavedYear | undefined;
+    save(year: Year): void;
     remove(login: string): void;
   };
   ```
-- Bestäm: spara bara namnet (enkelt, alltid färsk data) eller hela året (kan användas som cache). Det blir ett arkitekturbeslut i README:n.
-- **Klart när:** porten är mergad och alla är överens.
+- Bestäm tre saker och skriv dem som kommentarer i porten: stora och små bokstäver i namn, hur länge cachen gäller, och om bara sparade år cachas. Se detaljerna i "Fas 0, steg för steg".
+- **Klart när:** porten är mergad och alla är överens om de tre besluten.
 
 ### T0-3 Uppsättning av repot
 **Blockerar:** inget.
@@ -188,7 +214,7 @@ Alla funktioner i `src/domain/stats.ts` är rena funktioner, som `total`. Kontro
 **Beroenden:** inga. **Klart när:** svaret är 91.
 
 ### C5 Statistiken i vyn
-**Fil:** `src/ui/stats-view.ts`. **Beroenden:** T0-1. Siffror som saknas kan visas som platshållare tills C1–C4 är klara.
+**Fil:** `src/ui/stats.view.ts` (finns redan, från T0-1). **Beroenden:** T0-1 (klar). Siffror som saknas kan visas som platshållare tills C1–C4 är klara.
 - Komponenten `statCard(label, value)` (se `vyer.md`) och en sektion med bidrag, aktiva dagar, commits, längsta svit, bästa dag och de tre mest använda språken.
 - Datum på svenska: `new Date(date).toLocaleDateString("sv-SE", { day: "numeric", month: "long" })` ger "9 december".
 - **Klart när:** alla sex siffrorna syns och stämmer med det falska året.
@@ -202,26 +228,51 @@ Alla funktioner i `src/domain/stats.ts` är rena funktioner, som `total`. Kontro
 
 ## Del D: Sparade år
 
-### D1 = T0-2 (porten)
+### D1 = T0-2 (porten, gjord i fas 0)
 
 ### D2 Adaptern för localStorage
-**Fil:** `src/data/saved-local.ts`. **Beroenden:** T0-2.
-- `JSON.parse` inuti `try/catch`. Datan är `unknown`: kontrollera att det är en lista, och släng poster som saknar giltig `login` (`isValidLogin`) eller `savedAt`.
-- Samma namn sparas inte två gånger.
-- **Klart när:** skräp som skrivs in i DevTools (till exempel `"hej"`, `[1,2]` eller `{"login":"<img>"}`) ger en tom eller filtrerad lista, inte en krasch.
+**Filer:** `src/data/saved-local.ts`, `src/data/parse-saved.ts`. **Beroenden:** T0-2.
+- `saved-local.ts` uppfyller `SavedYears`. Allt sparas under en nyckel, till exempel `localStorage.setItem("saved-years", JSON.stringify(list))`.
+- `JSON.parse` inuti `try/catch`. Kastar den ett fel blir listan tom.
+- `parse-saved.ts` kontrollerar det som lästs, som `unknown`:
+  - det är en lista
+  - varje post har `savedAt` som sträng och ett `year`
+  - `year.login` klarar `isValidLogin`
+  - `year.days` är en lista där varje dag har `date` som sträng och `count` som tal
+  - `year.repos` är en lista där varje repo har `name` som sträng, `language` som sträng eller `null` och `commits` som tal
+  - poster som inte klarar kontrollen slängs, resten behålls
+- `parseYear` från A1 går inte att återanvända. Den läser GitHubs namn (`contributionCount`), här är det domänens namn (`count`).
+- Namn jämförs med `toLowerCase()`, enligt beslutet i T0-2. `save` ersätter ett år som redan finns, så samma namn sparas aldrig två gånger.
+- **Klart när:** skräp som skrivs in i DevTools (till exempel `"hej"`, `[1,2]`, `[{"year":{"login":"<img>"}}]` eller en dag med `"count":"3"`) ger en tom eller filtrerad lista, inte en krasch.
 
 ### D3 Spara-knappen
 **Fil:** `src/ui/save-button.ts`. **Beroenden:** T0-1, T0-2.
 - `saveButton(onSave: () => void): HTMLElement`. Visar "Sparat" efter ett klick.
-- `main.ts` skickar med en funktion som anropar adaptern.
-- **Klart när:** ett klick sparar och året finns kvar efter omladdning.
+- `main.ts` skickar med en funktion som anropar `saved.save(year)` med året som visas. Inget nytt anrop till GitHub behövs.
+- **Klart när:** ett klick sparar och året finns kvar efter omladdning (kolla under Application → Local Storage i DevTools).
 
 ### D4 Sidan /sparade
 **Filer:** `src/ui/saved-view.ts`, `main.ts`, `index.html`. **Beroenden:** T0-2. Kan börja med en hårdkodad lista innan D2 är klar.
 - `renderSaved(root, list, onRemove)`. Varje rad är en länk till `#/u/namn` och har en knapp för att ta bort.
+- Eftersom hela året är sparat kan raden visa siffror direkt, till exempel "maja · 412 bidrag · sparad 17 dec". Räkna med `total` från domänen i `main.ts`, inte i vyn.
 - `showSaved` i `main.ts`, vägen `{ path: "/sparade", view: showSaved }` och länken `<a href="#/sparade">Sparade</a>` i `<nav>`.
 - En tom lista ger texten "Inga sparade år än".
 - **Klart när:** `/#/sparade` listar, länkar och tar bort.
+
+### D5 Sparade år som cache
+**Filer:** `src/domain/cached-github.ts`, `main.ts`. **Beroenden:** T0-2, D2, A3.
+- En funktion som tar en `GitHubSource` och en `SavedYears` och returnerar en ny `GitHubSource`:
+  ```ts
+  export function cachedGitHub(source: GitHubSource, saved: SavedYears, maxAgeMs: number): GitHubSource
+  ```
+- `getYear(login)`:
+  1. Finns året i `saved.get(login)` och är `savedAt` yngre än `maxAgeMs`: returnera det sparade året.
+  2. Annars: hämta med `source.getYear(login)`.
+  3. Var året sparat sedan tidigare: spara det nya med `saved.save(year)`, så att cachen blir färsk.
+- För att jämföra tid: `Date.now() - Date.parse(savedAt) < maxAgeMs`.
+- I `main.ts`: `const github = cachedGitHub(live ? githubLive : githubFake, saved, 60 * 60 * 1000);`
+- **Varför den här formen:** `showYear` märker ingen skillnad, för den får fortfarande en `GitHubSource`. Cachen slås av genom att ändra en rad i `main.ts`. Funktionen importerar bara portar och inga adaptrar, så den får ligga i domänen.
+- **Klart när:** ett sparat år visas utan något anrop till `/api/github` (kolla fliken Network i DevTools med `?live`), och ett sparat år som är äldre än 1 timme hämtas på nytt. Testa åldern genom att ändra `savedAt` i Local Storage i DevTools.
 
 ---
 
@@ -239,7 +290,7 @@ Alla funktioner i `src/domain/stats.ts` är rena funktioner, som `total`. Kontro
 
 ### E3 README
 - Hur appen körs, plus ett arkitekturbeslut per person: vad ni valde, alternativet, varför och vem som försvarar det.
-- Förslag på beslut: formen på porten (D), `sections` i årsvyn (T0-1), hur svaret kontrolleras (A), att statistiken visas även om modellen faller (B), hur nivåerna i kartan räknas (A eller C).
+- Förslag på beslut: att hela året sparas och används som cache (D), `sections` i årsvyn (T0-1), hur svaret kontrolleras (A), att statistiken visas även om modellen faller (B), hur nivåerna i kartan räknas (A eller C).
 
 ### E4 Felsökningslogg
 - Börja nu: skriv ner varje bugg som hittas med en brytpunkt i DevTools, och varje typfel ni har läst. Det behövs till presentationen.
@@ -264,8 +315,8 @@ git push origin v1.0
 | 1, del A | A1–A6 | data (parse, live), domän (kalender), ui (karta, fel) |
 | 2, del B | B1–B5, E1 | domän (fakta), data (falsk och riktig skribent), ui (text) |
 | 3, del C | C1–C6 | domän (statistik), ui (statistiksektion) |
-| 4, del D | T0-2, D2–D4, E2 | domän (port), data (localStorage), ui (knapp, sida) |
-| Alla | T0-1, T0-3, E3–E6 | |
+| 4, del D | D2–D5, E2 | domän (cache), data (localStorage), ui (knapp, sida) |
+| Alla | E3–E6 | |
 
 Alla skriver kod i `domain/`, `data/` och `ui/`. Alla utom C skriver en adapter. **C bör därför också ta en adapter**, till exempel en andra falsk GitHub-adapter med ett tomt år (används i C6) eller ett helt år (används till kartan). Då uppfylls README:ns krav om minst en adapter per person.
 
@@ -273,16 +324,16 @@ Alla skriver kod i `domain/`, `data/` och `ui/`. Alla utom C skriver en adapter.
 
 | Person | Tickets | Tema |
 |---|---|---|
-| 1, "gränserna" | T0-1, A1–A6, T0-2, D2–D4, E1, E2 | Allt som kommer in och går ut: GitHub, localStorage, felsidor, kartan, Netlify |
+| 1, "gränserna" | A1–A6, D2–D5, E1, E2 | Allt som kommer in och går ut: GitHub, localStorage, felsidor, kartan, Netlify |
 | 2, "innehållet" | C1–C6, B1–B5 | Statistiken och texten om den |
-| Båda | T0-3, E3–E6 | |
+| Båda | E3–E6 | |
 
 Varför den här delningen fungerar:
 - Det enda mjuka beroendet, att B2 (fakta) väntar på C1–C4, ligger hos samma person. Då blir det ingen väntan mellan er.
-- Person 1:s arbete beror bara på T0, inte på något person 2 gör.
+- Person 1:s arbete beror inte på något som person 2 gör.
 - Båda skriver i domän, data och ui, och båda skriver adaptrar.
 
-Ordning för person 1: A1, A2, A3, E1 (publicera tidigt), A5, A6, D2, D3, D4, A4.
+Ordning för person 1: A1, A2, A3, E1 (publicera tidigt), A5, A6, D2, D3, D4, D5, A4.
 Ordning för person 2: C1–C4, C5, B1, B2, B4, B3, B5, C6.
 
 ---
@@ -539,29 +590,48 @@ Båda raderna ska vara kvar. Ta bort markörerna (`<<<<<<<`, `=======`, `>>>>>>>
 
 En port är en **typ** som säger vad appen behöver, inte hur det görs. `GitHubSource` säger "ge mig ett år för ett namn". Den säger inget om `fetch`. Adaptern i `data/` står för hur.
 
-För de sparade åren betyder det: porten säger "lista, spara, ta bort". Adaptern `saved-local.ts` gör det med `localStorage`.
+För de sparade åren betyder det: porten säger "lista, hämta ett, spara, ta bort". Adaptern `saved-local.ts` gör det med `localStorage`.
+
+### Beslutet: hela året sparas
+
+Gruppen har valt att spara hela året, inte bara namnet. Jämförelsen som beslutet bygger på:
+
+| | Bara namnet | Hela året (valt) |
+|---|---|---|
+| Kod att kontrollera från `localStorage` | Lite: en sträng och ett datum | Mycket: hela `Year`, med alla 365 dagarna |
+| Datan på `/sparade` | Alltid färsk, hämtas när man klickar | Kan vara gammal |
+| Kan visa siffror direkt i listan | Nej | Ja |
+| Kan användas som cache | Nej | Ja |
+
+Varför: gruppen vill träna på cache (D5). Det kostar mer kontroll i D2, och den kostnaden tar ni medvetet. Skriv beslutet och alternativet i README:n.
 
 ### Frågorna att diskutera, och vårt förslag
 
 **1. Vad behöver appen kunna göra med listan?**
 - Visa alla sparade år (sidan `/sparade`): `list()`
-- Spara ett år (knappen): `save(login)`
+- Hämta ett sparat år för ett namn (cachen i D5): `get(login)`. Den returnerar `undefined` när namnet inte är sparat. Det är inget fel, utan det vanliga fallet.
+- Spara året som visas (knappen): `save(year)`
 - Ta bort ett år (knappen på `/sparade`): `remove(login)`
 
-Fler metoder behövs inte för G. En metod som ingen anropar är kod som måste underhållas utan att göra nytta.
+Fler metoder behövs inte. En metod som ingen anropar är kod som måste underhållas utan att göra nytta.
 
-**2. Spara bara namnet, eller hela året?**
+**2. Stora och små bokstäver.**
+GitHub skiljer inte på `Maja` och `maja`. **Förslag:** `get`, `save` och `remove` jämför namn med `toLowerCase()`.
 
-| | Bara namnet | Hela året |
+**3. Hur länge gäller cachen?**
+Ett sparat år blir inaktuellt när personen gör nya commits.
+
+| Alternativ | Fördel | Nackdel |
 |---|---|---|
-| Kod att kontrollera från `localStorage` | Lite: en sträng och ett datum | Mycket: hela `Year`, med alla 365 dagarna |
-| Datan på `/sparade` | Alltid färsk, hämtas när man klickar | Kan vara gammal |
-| Kan visa siffror direkt i listan | Nej | Ja |
-| Kan användas som cache (frivillig idé) | Nej | Ja |
+| A. Sparat år används alltid, och det finns en knapp "Uppdatera" | Enkelt och tydligt för användaren | Visar gamla siffror tills man trycker |
+| B. Sparat år används om det är yngre än 1 timme, annars hämtas det på nytt | Automatiskt | Mer logik, och tiden är en gissning |
 
-**Förslag: bara namnet och tiden då det sparades.** Det är minst kod att kontrollera. Ni lagrar också så lite som möjligt om andra personer. Uppgiften säger att ni bara ska spara år för personer som har sagt ja.
+**Förslag: B, med 1 timme.** Det tränar mest på cache, och `savedAt` finns redan för det.
 
-**3. Synkron eller med `Promise`?**
+**4. Cachas bara sparade år, eller alla år man tittar på?**
+**Förslag: bara sparade.** Det är vad uppgiften föreslår, och användaren bestämmer själv vad som lagras om andra personer. Uppgiften säger att ni bara ska spara år för personer som har sagt ja.
+
+**5. Synkron eller med `Promise`?**
 - `GitHubSource` och `Writer` returnerar `Promise`, eftersom de går över nätet.
 - `localStorage` är synkron.
 - **Förslag: synkron.** Det är enklare att använda i `main.ts`. Alternativet, `Promise` överallt, gör det lättare att byta till en server senare. Det är ett bra arkitekturbeslut att försvara i README:n, oavsett vad ni väljer.
@@ -571,21 +641,26 @@ Fler metoder behövs inte för G. En metod som ingen anropar är kod som måste 
 Lägg till sist i `src/domain/ports.ts`, och ta bort raden `// Porten för de sparade åren skriver ni själva.`:
 
 ```ts
-// Ett sparat år. Appen sparar bara namnet och när det sparades.
-// Året hämtas på nytt från GitHub när man klickar på det.
+// Ett sparat år: hela året från GitHub, och när det sparades.
+// savedAt används för att avgöra om cachen är för gammal.
 export type SavedYear = {
-  login: string;
+  year: Year;
   savedAt: string; // ISO-tid, till exempel "2026-12-17T14:03:00.000Z"
 };
 
-// De sparade åren: vad appen behöver kunna göra med listan.
+// De sparade åren. Används både av sidan /sparade och som cache.
 // Inget om var de sparas. Adaptern i data/ bestämmer det.
+// Namn jämförs utan hänsyn till stora och små bokstäver.
+// Ett sparat år används som cache i högst 1 timme. Bara sparade år cachas.
 export type SavedYears = {
   list(): SavedYear[];
-  save(login: string): void;
+  get(login: string): SavedYear | undefined;
+  save(year: Year): void;
   remove(login: string): void;
 };
 ```
+
+`Year` är redan importerad överst i `ports.ts`, så ingen ny import behövs. `login` finns inte som eget fält i `SavedYear`, eftersom det redan står i `year.login`.
 
 Varför `savedAt` är en sträng: `JSON.stringify` gör ett `Date` till en sträng, och `JSON.parse` gör inte om det till ett `Date` igen. Med en sträng från början ser datan likadan ut in som ut.
 
@@ -600,14 +675,19 @@ git push -u origin t0-2-port-sparade
 
 ### Varför porten görs först
 
-Tre tickets beror på formen:
+Fyra tickets beror på formen:
 - **D2** (adaptern) ska uppfylla typen.
 - **D3** (knappen) anropar `save`.
 - **D4** (sidan) anropar `list` och `remove`.
+- **D5** (cachen) anropar `get` och `save`.
 
-När typen finns kan D3 och D4 byggas mot en hårdkodad lista innan adaptern är klar. TypeScript säger till om något inte stämmer. Det är samma idé som de falska adaptrarna: porten gör att delarna kan byggas var för sig.
+När typen finns kan D3, D4 och D5 byggas mot en hårdkodad lista innan adaptern är klar. TypeScript säger till om något inte stämmer. Det är samma idé som de falska adaptrarna: porten gör att delarna kan byggas var för sig.
 
-**Klart när:** porten är mergad, `npm run check` inte visar några fel och alla har sagt ja till formen.
+### Storlek
+
+Ett år är ungefär 15 kB som JSON (365 dagar och 25 repon). `localStorage` rymmer ungefär 5 MB, alltså flera hundra år. Det räcker.
+
+**Klart när:** porten är mergad, `npm run check` inte visar några fel, och gruppen är överens om formen och besluten om bokstäver, cachens ålder och vad som cachas. Besluten står som kommentarer i `ports.ts`.
 
 ---
 
