@@ -4,7 +4,7 @@ import type { GitHubSource } from "./domain/ports";
 import { activeDays, total } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
-import { statsSection } from "./ui/stats.view";
+import { statsSection } from "./ui/stats-view";
 
 
 // HTML Array med funktioner som returnerar HTMLElement för att visa statsen
