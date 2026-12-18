@@ -1,4 +1,5 @@
 import { githubFake } from "./data/github-fake";
+import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
 import { activeDays, total } from "./domain/stats";
@@ -13,14 +14,13 @@ import { statsSection } from "./ui/stats-view";
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
-// Än så länge finns bara den falska adaptern. När ni har skrivit den riktiga
-// väljer ni mellan dem här, till exempel med ?live i adressen:
-//
-//   const live = new URLSearchParams(location.search).has("live");
-//   const github: GitHubSource = live ? githubLive : githubFake;
-//
-// Samma sak gäller skribenten och de sparade åren.
-const github: GitHubSource = githubFake;
+// GitHub-adaptern väljs med ?live i adressen.
+// Med ?live används riktig GitHub-data, annars används testdata.
+
+// Samma princip kommer att användas för skribenten och de sparade åren.
+
+const live = new URLSearchParams(location.search).has("live");
+const github: GitHubSource = live ? githubLive : githubFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
