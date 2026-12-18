@@ -43,3 +43,8 @@ export function languages(repos: Repo[]): { language: string; commits: number }[
 export function totalCommits(repos: Repo[]): number {
   return repos.reduce((sum, repo) => sum + repo.commits, 0);
 }
+
+export function bestDay(days: Day[]): Day | undefined {
+  if (days.length === 0) return undefined;
+  return days.reduce((max, current) => current.count > max.count ? current : max );
+}
