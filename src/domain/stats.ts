@@ -13,3 +13,14 @@ export function total(days: Day[]): number {
 export function activeDays(days: Day[]): number {
   return days.filter(day => day.count > 0).length;
 }
+
+export function longestStreak(days: Day[]): number {
+  let longest: number = 0;
+  let current: number = 0;
+
+  for (const day of days) {
+    current = day.count > 0 ? current + 1 : 0;
+    longest = Math.max(longest, current);
+  }
+  return longest;
+};
