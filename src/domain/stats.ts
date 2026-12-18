@@ -13,3 +13,8 @@ export function total(days: Day[]): number {
 export function activeDays(days: Day[]): number {
   return days.filter(day => day.count > 0).length;
 }
+
+export function bestDay(days: Day[]): Day | undefined {
+  if (days.length === 0) return undefined;
+  return days.reduce((max, current) => current.count > max.count ? current : max );
+}
