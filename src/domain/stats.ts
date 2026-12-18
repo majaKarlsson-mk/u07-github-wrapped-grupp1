@@ -38,3 +38,8 @@ export function languages(repos: Repo[]): { language: string; commits: number }[
     .map(([language, commits]) => ({ language, commits }))
     .sort((a, b) => b.commits - a.commits);
 }
+
+// Dubbelkolla hur många repos man får ifrån apiet (kan finnas maxgräns på 25) isåfall kanske visa det i ui.
+export function totalCommits(repos: Repo[]): number {
+  return repos.reduce((sum, repo) => sum + repo.commits, 0);
+}
