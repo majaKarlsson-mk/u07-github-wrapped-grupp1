@@ -6,7 +6,7 @@ import { renderError, renderForm, renderLoading, renderNotFound, renderYear } fr
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
 
-
+// renderYear(app, year.login, total(year.days), activeDays(year.days)); Tidigare kod fårn andreas
 // HTML Array med funktioner som returnerar HTMLElement för att visa statsen
 
 
@@ -52,9 +52,17 @@ async function showYear(params: Params): Promise<void> {
   try {
     const year = await github.getYear(login);
     const sections: HTMLElement[] = [
+      // C: statistiken
+
       statsSection(total(year.days), activeDays(year.days)),
+
+      // A: kartan
+
+      // B: texten från skribenten
+
+      // D: spara-knappen
     ]
-    // renderYear(app, year.login, total(year.days), activeDays(year.days));
+    
     renderYear(app, year.login, sections)
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");

@@ -25,3 +25,5 @@ export type SavedYears = {
   save(year: Year): void;
   remove(login: string): void;
 }
+
+// namn jämförs med toLowerCase(), cachen gäller i 1 timme och bara sparade år cachas.
