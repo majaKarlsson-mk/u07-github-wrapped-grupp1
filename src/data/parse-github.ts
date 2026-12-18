@@ -59,3 +59,4 @@ function parseRepo(value: unknown): Repo {
     commits: value.totalCount,
   };
 }
+
