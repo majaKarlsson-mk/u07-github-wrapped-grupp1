@@ -1,4 +1,4 @@
-import type { Day } from "./year";
+import type { Day, Repo } from "./year";
 
 // Statistiken räknas fram här, med rena funktioner:
 // samma data in ger alltid samma svar ut.
@@ -24,3 +24,17 @@ export function longestStreak(days: Day[]): number {
   }
   return longest;
 };
+
+export function languages(repos: Repo[]): { language: string; commits: number }[] {
+  const totals = repos.reduce<Record<string, number>>((acc, repo) => {
+    const language = repo.language;
+    if (!language) return acc;
+
+    acc[language] = (acc[language] ?? 0) + repo.commits;
+    return acc;
+  }, {});
+
+  return Object.entries(totals)
+    .map(([language, commits]) => ({ language, commits }))
+    .sort((a, b) => b.commits - a.commits);
+}
