@@ -18,13 +18,13 @@ export function statsSection(stats: Stats): HTMLElement {
   })
   : "-";
 
-  const topLanguages = stats.languages.slice(0, 3).map(l => l.language).join(",") || "-"
+  const topLanguages = stats.languages.slice(0, 3).map(l => l.language).join(", ") || "-"
 
   const section = document.createElement("section");
   section.className = "stats"; // Sätt bentogrid css på denna klass
 
   section.append(
-    statCard("Nidrag", String(stats.total)),
+    statCard("Bidrag", String(stats.total)),
     statCard("Aktiva dagar", String(stats.activeDays)),
     statCard("Commits", String(stats.commits)),
     statCard("Längsta streak", String(stats.longestStreak)),
@@ -35,9 +35,12 @@ export function statsSection(stats: Stats): HTMLElement {
 }
 
 function statCard(label: string, value: string): HTMLElement {
-  const card = document.createElement("section");
+  const card = document.createElement("div");
   card.className = "card";
-  card.append(text("p", value), text("p", label));
+
+  const statNumber = text("p", value);
+  statNumber.className = "number";
+  card.append(statNumber, text("p", label));
   return card;
 }
 
