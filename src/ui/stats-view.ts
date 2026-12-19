@@ -1,11 +1,48 @@
 import { text } from "./components";
+import type { Day } from "../domain/year";
 
-// Statistiken på årssidan. Del C bygger ut den.
-export function statsSection(total: number, activeDays: number): HTMLElement {
-  const number = text("p", `${total} bidrag`);
-  number.className = "number";
+export type Stats = {
+  total: number;
+  activeDays: number;
+  commits: number;
+  longestStreak: number;
+  bestDay: Day | undefined;
+  languages: { language: string; commits: number }[];
+}
+
+export function statsSection(stats: Stats): HTMLElement {
+  const bestDay = stats.bestDay ? 
+  new Date(stats.bestDay.date).toLocaleDateString("sv-SE", {
+    day: "numeric",
+    month: "long",
+  })
+  : "-";
+
+  const topLanguages = stats.languages.slice(0, 3).map(l => l.language).join(",") || "-"
 
   const section = document.createElement("section");
-  section.append(number, text("p", `${activeDays} aktiva dagar`));
+  section.className = "stats"; // Sätt bentogrid css på denna klass
+
+  section.append(
+    statCard("Nidrag", String(stats.total)),
+    statCard("Aktiva dagar", String(stats.activeDays)),
+    statCard("Commits", String(stats.commits)),
+    statCard("Längsta streak", String(stats.longestStreak)),
+    statCard("Bästa dag", bestDay),
+    statCard("Top 3 språk", topLanguages)
+  );
   return section;
 }
+
+function statCard(label: string, value: string): HTMLElement {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.append(text("p", value), text("p", label));
+  return card;
+}
+
+
+// Spara alla stats i ett objekt ex const stats = {total: total(days) .... } ??
+// Ska det då finnas i main?
+
+// Skapa kort för varje stat? som ett bentogrid? 
