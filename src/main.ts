@@ -1,7 +1,7 @@
 import { githubFake } from "./data/github-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
-import { activeDays, total } from "./domain/stats";
+import { activeDays, bestDay, languages, longestStreak, total, totalCommits } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
@@ -51,10 +51,17 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+
     const sections: HTMLElement[] = [
       // C: statistiken
-
-      statsSection(total(year.days), activeDays(year.days)),
+      statsSection({
+        total: total(year.days),
+        activeDays: activeDays(year.days),
+        commits: totalCommits(year.repos),
+        longestStreak: longestStreak(year.days),
+        bestDay: bestDay(year.days),
+        languages: languages(year.repos),
+      }),
 
       // A: kartan
 
