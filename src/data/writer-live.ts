@@ -3,6 +3,7 @@ import { errorMessage, isRecord } from "./guards";
 
 export const writerLive: Writer = {
     async write(facts: string[]) {
+        if (facts.length === 0) throw new Error("Det finns inga fakta att skriva om.");
         const response = await fetch("/api/summary", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
