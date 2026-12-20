@@ -1,10 +1,12 @@
 import { githubFake } from "./data/github-fake";
+import { writeFake } from "./data/writer-fake";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource } from "./domain/ports";
-import { activeDays, total } from "./domain/stats";
+import type { GitHubSource, Writer } from "./domain/ports";
+import { activeDays, bestDay, languages, longestStreak, total, totalCommits } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
+import { setSummary, summary } from "./ui/summary";
 
 // renderYear(app, year.login, total(year.days), activeDays(year.days)); Tidigare kod fårn andreas
 // HTML Array med funktioner som returnerar HTMLElement för att visa statsen
@@ -21,6 +23,7 @@ import { statsSection } from "./ui/stats-view";
 //
 // Samma sak gäller skribenten och de sparade åren.
 const github: GitHubSource = githubFake;
+const writer: Writer = writeFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -51,19 +54,28 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+    const summaryElement = summary();
+
     const sections: HTMLElement[] = [
       // C: statistiken
-
-      statsSection(total(year.days), activeDays(year.days)),
-
+      statsSection({
+        total: total(year.days),
+        activeDays: activeDays(year.days),
+        commits: totalCommits(year.repos),
+        longestStreak: longestStreak(year.days),
+        bestDay: bestDay(year.days),
+        languages: languages(year.repos),
+      }),
       // A: kartan
 
       // B: texten från skribenten
-
+      summaryElement,
+      
       // D: spara-knappen
     ]
     
-    renderYear(app, year.login, sections)
+    renderYear(app, year.login, sections);
+    setSummary(summaryElement, await writer.write(["maja gjorde 34 bidrag under 2026."]))
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }
