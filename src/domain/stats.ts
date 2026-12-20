@@ -1,5 +1,15 @@
 import type { Day, Repo } from "./year";
 
+// Ta bort denna typ i stats-view.ts och behåll bara denna.
+export type Stats = {
+  total: number;
+  activeDays: number;
+  commits: number;
+  longestStreak: number;
+  bestDay: Day | undefined;
+  languages: { language: string; commits: number }[];
+}
+
 // Statistiken räknas fram här, med rena funktioner:
 // samma data in ger alltid samma svar ut.
 //
