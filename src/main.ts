@@ -6,6 +6,7 @@ import { renderError, renderForm, renderLoading, renderNotFound, renderYear } fr
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
 
+
 // renderYear(app, year.login, total(year.days), activeDays(year.days)); Tidigare kod fårn andreas
 // HTML Array med funktioner som returnerar HTMLElement för att visa statsen
 
@@ -51,6 +52,7 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+    // Skapa stats objektet här med stats funktionerna tex bestDay: bestDay(year.days). Använd det sen i sections istället för att skiska in alla funktioner
     const sections: HTMLElement[] = [
       // C: statistiken
 
