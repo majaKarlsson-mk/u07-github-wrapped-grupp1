@@ -1,26 +1,32 @@
 import { githubFake } from "./data/github-fake";
 import { githubLive } from "./data/github-live";
+import { writeFake } from "./data/writer-fake";
+import { writerLive } from "./data/writer-live";
+import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource } from "./domain/ports";
-import { activeDays, total } from "./domain/stats";
+import type { GitHubSource, Writer } from "./domain/ports";
+import { activeDays, bestDay, languages, longestStreak, total, totalCommits } from "./domain/stats";
+import type { Stats } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
+import { setSummary, summary } from "./ui/summary";
 
-// renderYear(app, year.login, total(year.days), activeDays(year.days)); Tidigare kod fårn andreas
-// HTML Array med funktioner som returnerar HTMLElement för att visa statsen
+
+
+  const live = new URLSearchParams(location.search).has("live");
+  const github: GitHubSource = live ? githubLive : githubFake;
+  const writer: Writer = writeFake;
 
 
 // main.ts är den enda filen som känner till alla delar.
-// Här väljs adaptrarna, och här kopplas vägarna till vyerna.
+  // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
-// GitHub-adaptern väljs med ?live i adressen.
-// Med ?live används riktig GitHub-data, annars används testdata.
-
-// Samma princip kommer att användas för skribenten och de sparade åren.
-
-const live = new URLSearchParams(location.search).has("live");
-const github: GitHubSource = live ? githubLive : githubFake;
+  // GitHub-adaptern väljs med ?live, skribenten med ?ai.
+  const live = new URLSearchParams(location.search).has("live");
+  const github: GitHubSource = live ? githubLive : githubFake;
+  const ai = new URLSearchParams(location.search).has("ai");
+  const writer: Writer = ai ? writerLive : writeFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -51,19 +57,30 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+    const stats: Stats = {
+      total: total(year.days),
+      activeDays: activeDays(year.days),
+      commits: totalCommits(year.repos),
+      longestStreak: longestStreak(year.days),
+      bestDay: bestDay(year.days),
+      languages: languages(year.repos),
+    };
+
+    const summaryElement = summary();
+
     const sections: HTMLElement[] = [
       // C: statistiken
-
-      statsSection(total(year.days), activeDays(year.days)),
-
+      statsSection(stats),
       // A: kartan
 
       // B: texten från skribenten
-
+      summaryElement,
+      
       // D: spara-knappen
     ]
     
-    renderYear(app, year.login, sections)
+    renderYear(app, year.login, sections);
+    setSummary(summaryElement, await writer.write(facts(year.login, stats)))
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }
