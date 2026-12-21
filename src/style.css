@@ -158,8 +158,10 @@ blockquote {
 .heatmap {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(7, 10px);
-  gap: 2px;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-columns: 14px;
+  gap: 3px;
+  width: max-content;
 }
 
 .heatmap .level-0,
@@ -188,8 +190,8 @@ blockquote {
 }
 
 .heatmap span {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: 2px;
 }
 
