@@ -115,7 +115,7 @@ blockquote {
 }
 
 
-/* --- heatmap --- */
+/* --- Karta (A) --- */
 .heatmap {
   display: grid;
   grid-auto-flow: column;
