@@ -4,6 +4,10 @@ import { text } from "./components.js";
 
 export function heatmap(weeks: (Day | null)[][], max: number): HTMLElement {
   const map = document.createElement("div");
+
+  console.log("Antal veckor:", weeks.length);
+  console.log("Antal dagar:", weeks.flat().length);
+
   map.className = "heatmap";
   map.setAttribute("role", "img");
   map.setAttribute("aria-label", "Bidrag per dag under året");
@@ -29,7 +33,7 @@ export function heatmap(weeks: (Day | null)[][], max: number): HTMLElement {
       }
 
       map.append(cell);
-    })
+    });
   });
   const legend = document.createElement("div");
   legend.className = "heatmap-legend";
