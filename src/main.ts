@@ -67,7 +67,7 @@ async function showYear(params: Params): Promise<void> {
       bestDay: bestDay(year.days),
       languages: languages(year.repos),
     };
-  // Skapa stats objektet här med stats funktionerna tex bestDay: bestDay(year.days). Använd det sen i sections istället för att skiska in alla funktioner
+
     const summaryElement = summary();
 
     const sections: HTMLElement[] = [
