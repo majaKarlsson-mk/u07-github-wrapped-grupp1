@@ -1,8 +1,11 @@
 import { githubFake } from "./data/github-fake";
 import { writeFake } from "./data/writer-fake";
+import { writerLive } from "./data/writer-live";
+import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { activeDays, bestDay, languages, longestStreak, total, totalCommits } from "./domain/stats";
+import type { Stats } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
@@ -24,7 +27,8 @@ import { setSummary, summary } from "./ui/summary";
 //
 // Samma sak gäller skribenten och de sparade åren.
 const github: GitHubSource = githubFake;
-const writer: Writer = writeFake;
+const ai = new URLSearchParams(location.search).has("ai");
+const writer: Writer = ai ? writerLive : writeFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -55,19 +59,20 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+    const stats: Stats = {
+      total: total(year.days),
+      activeDays: activeDays(year.days),
+      commits: totalCommits(year.repos),
+      longestStreak: longestStreak(year.days),
+      bestDay: bestDay(year.days),
+      languages: languages(year.repos),
+    };
   // Skapa stats objektet här med stats funktionerna tex bestDay: bestDay(year.days). Använd det sen i sections istället för att skiska in alla funktioner
     const summaryElement = summary();
 
     const sections: HTMLElement[] = [
       // C: statistiken
-      statsSection({
-        total: total(year.days),
-        activeDays: activeDays(year.days),
-        commits: totalCommits(year.repos),
-        longestStreak: longestStreak(year.days),
-        bestDay: bestDay(year.days),
-        languages: languages(year.repos),
-      }),
+      statsSection(stats),
       // A: kartan
 
       // B: texten från skribenten
@@ -77,7 +82,7 @@ async function showYear(params: Params): Promise<void> {
     ]
     
     renderYear(app, year.login, sections);
-    setSummary(summaryElement, await writer.write(["maja gjorde 34 bidrag under 2026."]))
+    setSummary(summaryElement, await writer.write(facts(year.login, stats)))
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }
