@@ -37,13 +37,13 @@ export function heatmap(weeks: (Day | null)[][], max: number): HTMLElement {
   });
   const legend = document.createElement("div");
   legend.className = "heatmap-legend";
-  legend.append(text("span", "Less"));
+  legend.append(text("span", "Mindre"));
   for (let i = 0; i <= 4; i++) {
     const square = document.createElement("span");
     square.className = `level-${i}`;
     legend.append(square);
   }
-  legend.append(text("span", "More"));
+  legend.append(text("span", "Mer"));
 
   const container = document.createElement("section");
   container.append(map, legend);

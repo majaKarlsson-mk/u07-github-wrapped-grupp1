@@ -123,23 +123,28 @@ blockquote {
   gap: 2px;
 }
 
-.heatmap .level-0 {
+.heatmap .level-0,
+.heatmap-legend .level-0 {
   background: var(--level-0);
 }
 
-.heatmap .level-1 {
+.heatmap .level-1, 
+.heatmap-legend .level-1 {
   background: var(--level-1);
 }
 
-.heatmap .level-2 {
+.heatmap .level-2, 
+.heatmap-legend .level-2 {
   background: var(--level-2);
 }
 
-.heatmap .level-3 {
+.heatmap .level-3, 
+.heatmap-legend .level-3 {
   background: var(--level-3);
 }
 
-.heatmap .level-4 {
+.heatmap .level-4, 
+.heatmap-legend .level-4 {
   background: var(--level-4);
 }
 
