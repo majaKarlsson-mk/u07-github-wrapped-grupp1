@@ -129,7 +129,7 @@ blockquote {
   gap: 0.25rem;
   padding: 1rem;
   background: var(--bg);
-  border: 1px, solid, var(--border);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -154,7 +154,6 @@ blockquote {
   grid-column: span 2;
 }
 
-
 /* --- Karta (A) --- */
 .heatmap {
   display: grid;
@@ -168,22 +167,22 @@ blockquote {
   background: var(--level-0);
 }
 
-.heatmap .level-1, 
+.heatmap .level-1,
 .heatmap-legend .level-1 {
   background: var(--level-1);
 }
 
-.heatmap .level-2, 
+.heatmap .level-2,
 .heatmap-legend .level-2 {
   background: var(--level-2);
 }
 
-.heatmap .level-3, 
+.heatmap .level-3,
 .heatmap-legend .level-3 {
   background: var(--level-3);
 }
 
-.heatmap .level-4, 
+.heatmap .level-4,
 .heatmap-legend .level-4 {
   background: var(--level-4);
 }
