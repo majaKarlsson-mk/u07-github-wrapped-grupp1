@@ -1,14 +1,5 @@
 import { text } from "./components";
-import type { Day } from "../domain/year";
-
-export type Stats = {
-  total: number;
-  activeDays: number;
-  commits: number;
-  longestStreak: number;
-  bestDay: Day | undefined;
-  languages: { language: string; commits: number }[];
-}
+import type { Stats } from "../domain/stats";
 
 export function statsSection(stats: Stats): HTMLElement {
   const bestDay = stats.bestDay ? 
