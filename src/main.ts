@@ -5,28 +5,36 @@ import { writerLive } from "./data/writer-live";
 import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
-import { activeDays, bestDay, languages, longestStreak, total, totalCommits } from "./domain/stats";
+import {
+  activeDays,
+  bestDay,
+  languages,
+  longestStreak,
+  total,
+  totalCommits,
+} from "./domain/stats";
 import type { Stats } from "./domain/stats";
-import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
+import {
+  renderError,
+  renderForm,
+  renderLoading,
+  renderNotFound,
+  renderYear,
+} from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import { statsSection } from "./ui/stats-view";
 import { setSummary, summary } from "./ui/summary";
-
-
-
-  const live = new URLSearchParams(location.search).has("live");
-  const github: GitHubSource = live ? githubLive : githubFake;
-  const writer: Writer = writeFake;
-
+import { weeks } from "./domain/calendar";
+import { heatmap } from "./ui/heatmap";
 
 // main.ts är den enda filen som känner till alla delar.
-  // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
+// Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
-  // GitHub-adaptern väljs med ?live, skribenten med ?ai.
-  const live = new URLSearchParams(location.search).has("live");
-  const github: GitHubSource = live ? githubLive : githubFake;
-  const ai = new URLSearchParams(location.search).has("ai");
-  const writer: Writer = ai ? writerLive : writeFake;
+// GitHub-adaptern väljs med ?live, skribenten med ?ai.
+const live = new URLSearchParams(location.search).has("live");
+const github: GitHubSource = live ? githubLive : githubFake;
+const ai = new URLSearchParams(location.search).has("ai");
+const writer: Writer = ai ? writerLive : writeFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -72,17 +80,23 @@ async function showYear(params: Params): Promise<void> {
       // C: statistiken
       statsSection(stats),
       // A: kartan
-
+      heatmap(
+        weeks(year.days),
+        Math.max(0, ...year.days.map((day) => day.count)),
+      ),
       // B: texten från skribenten
       summaryElement,
-      
+
       // D: spara-knappen
-    ]
-    
+    ];
+
     renderYear(app, year.login, sections);
-    setSummary(summaryElement, await writer.write(facts(year.login, stats)))
+    setSummary(summaryElement, await writer.write(facts(year.login, stats)));
   } catch (error) {
-    renderError(app, error instanceof Error ? error.message : "Något gick fel.");
+    renderError(
+      app,
+      error instanceof Error ? error.message : "Något gick fel.",
+    );
   }
 }
 

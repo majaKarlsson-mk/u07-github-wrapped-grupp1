@@ -8,6 +8,13 @@
   --border: #d9d9d4;
   --accent: #2f5fd0;
   --error: #c62828;
+
+  /* variabler för heatmap */
+  --level-0: #ebedf0;
+  --level-1: #9be9a8;
+  --level-2: #40c463;
+  --level-3: #30a14e;
+  --level-4: #216e39;
 }
 
 * {
@@ -107,7 +114,6 @@ blockquote {
   font-size: 0.9rem;
 }
 
-
 /* ---- Statistik ---- */
 .stats {
   display: grid;
@@ -123,7 +129,7 @@ blockquote {
   gap: 0.25rem;
   padding: 1rem;
   background: var(--bg);
-  border: 1px, solid, var(--border);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -148,3 +154,69 @@ blockquote {
   grid-column: span 2;
 }
 
+/* --- Karta (A) --- */
+.heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 10px);
+  gap: 2px;
+}
+
+.heatmap .level-0,
+.heatmap-legend .level-0 {
+  background: var(--level-0);
+}
+
+.heatmap .level-1,
+.heatmap-legend .level-1 {
+  background: var(--level-1);
+}
+
+.heatmap .level-2,
+.heatmap-legend .level-2 {
+  background: var(--level-2);
+}
+
+.heatmap .level-3,
+.heatmap-legend .level-3 {
+  background: var(--level-3);
+}
+
+.heatmap .level-4,
+.heatmap-legend .level-4 {
+  background: var(--level-4);
+}
+
+.heatmap span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.heatmap-legend span:first-child {
+  margin-right: 4px;
+}
+
+.heatmap-legend span:last-child {
+  margin-left: 4px;
+}
+
+.heatmap-legend .level-0,
+.heatmap-legend .level-1,
+.heatmap-legend .level-2,
+.heatmap-legend .level-3,
+.heatmap-legend .level-4 {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
