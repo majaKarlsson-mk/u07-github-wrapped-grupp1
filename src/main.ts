@@ -91,7 +91,12 @@ async function showYear(params: Params): Promise<void> {
     ];
 
     renderYear(app, year.login, sections);
-    setSummary(summaryElement, await writer.write(facts(year.login, stats)));
+    try {
+      setSummary(summaryElement, await writer.write(facts(year.login, stats)));
+    } catch {
+      setSummary(summaryElement, "Ingen text just nu");
+    }
+    
   } catch (error) {
     renderError(
       app,
