@@ -1,5 +1,6 @@
 import type { GitHubSource } from "../domain/ports.js";
 import { parseYear } from "./parse-github.js";
+import { isRecord } from "./guards.js";
 
 export const githubLive: GitHubSource = {
   async getYear(login) {
@@ -9,17 +10,13 @@ export const githubLive: GitHubSource = {
     const data: unknown = await response.json().catch(() => null);
 
     if (!response.ok) {
-      if (
-        typeof data === "object" &&
-        data !== null &&
-        "error" in data &&
-        typeof data.error === "string"
-      ) {
+      if (isRecord(data) && typeof data.error === "string") {
         throw new Error(data.error);
       }
 
       throw new Error(`GitHub-funktionen svarade ${response.status}.`);
     }
+
     return parseYear(data);
   },
 };
