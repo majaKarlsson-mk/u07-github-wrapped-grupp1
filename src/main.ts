@@ -4,7 +4,7 @@ import { writeFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
 import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource, Writer } from "./domain/ports";
+import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
 import {
   activeDays,
   bestDay,
@@ -26,7 +26,8 @@ import { statsSection } from "./ui/stats-view";
 import { setSummary, summary } from "./ui/summary";
 import { weeks } from "./domain/calendar";
 import { heatmap } from "./ui/heatmap";
-
+import { savedLocal } from "./data/saved-local";
+import { saveButton } from "./ui/save-button";
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
@@ -35,6 +36,7 @@ const live = new URLSearchParams(location.search).has("live");
 const github: GitHubSource = live ? githubLive : githubFake;
 const ai = new URLSearchParams(location.search).has("ai");
 const writer: Writer = ai ? writerLive : writeFake;
+const saved: SavedYears = savedLocal;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -64,7 +66,15 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
-    const year = await github.getYear(login);
+const cached = saved.get(login);
+
+const isFresh =
+  cached !== undefined &&
+  Date.now() - Date.parse(cached.savedAt) < 60 * 60 * 1000;
+
+const year = cached && isFresh
+  ? cached.year
+  : await github.getYear(login);
     const stats: Stats = {
       total: total(year.days),
       activeDays: activeDays(year.days),
@@ -87,8 +97,9 @@ async function showYear(params: Params): Promise<void> {
       // B: texten från skribenten
       summaryElement,
 
-      // D: spara-knappen
-    ];
+     // D: spara-knappen
+saveButton(() => saved.save(year)),
+];
 
     renderYear(app, year.login, sections);
     try {
