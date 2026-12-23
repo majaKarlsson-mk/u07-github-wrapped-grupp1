@@ -3,14 +3,58 @@ import { level } from "../domain/calendar.js";
 import { text } from "./components.js";
 
 export function heatmap(weeks: (Day | null)[][], max: number): HTMLElement {
-  const map = document.createElement("div");
+  const container = document.createElement("section");
+  container.className = "heatmap-container";
 
-  console.log("Antal veckor:", weeks.length);
-  console.log("Antal dagar:", weeks.flat().length);
+  const layout = document.createElement("div");
+  layout.className = "heatmap-layout";
+
+  const weekdays = document.createElement("div");
+  weekdays.className = "heatmap-weekdays";
+  ["M", "O", "F"].forEach((day) => {
+    weekdays.append(text("span", day));
+  });
+
+  const map = document.createElement("div");
+  const scrollContainer = document.createElement("div");
+  scrollContainer.className = "heatmap-scroll";
 
   map.className = "heatmap";
   map.setAttribute("role", "img");
   map.setAttribute("aria-label", "Bidrag per dag under året");
+
+  scrollContainer.append(map);
+  const months = document.createElement("div");
+  months.className = "heatmap-months";
+  scrollContainer.prepend(months);
+
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "Maj",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Okt",
+    "Nov",
+    "Dec",
+  ];
+
+  weeks.forEach((week, weekIndex) => {
+    week.forEach((day) => {
+      if (day !== null && day.date.slice(8, 10) === "01") {
+        const monthIndex = Number(day.date.slice(5, 7)) - 1;
+
+        const label = text("span", monthNames[monthIndex]);
+        label.style.gridColumn = String(weekIndex + 1);
+
+        months.append(label);
+      }
+    });
+  });
 
   weeks.forEach((week) => {
     week.forEach((day) => {
@@ -45,8 +89,8 @@ export function heatmap(weeks: (Day | null)[][], max: number): HTMLElement {
   }
   legend.append(text("span", "Mer"));
 
-  const container = document.createElement("section");
-  container.append(map, legend);
+  layout.append(weekdays, scrollContainer);
+  container.append(layout, legend);
 
   return container;
 }
