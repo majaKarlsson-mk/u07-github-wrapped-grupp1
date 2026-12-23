@@ -1,60 +1,56 @@
 import type { SavedYear } from "../domain/ports";
 import type { Day, Repo, Year } from "../domain/year";
+import { isRecord } from "./guards";
 
 const isDay = (value: unknown): value is Day => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const day = value as Day;
-
   return (
-    typeof day.date === "string" &&
-    typeof day.count === "number"
+    typeof value.date === "string" &&
+    typeof value.count === "number"
   );
 };
 
 const isRepo = (value: unknown): value is Repo => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const repo = value as Repo;
-
   return (
-    typeof repo.name === "string" &&
-    (typeof repo.language === "string" || repo.language === null) &&
-    typeof repo.commits === "number"
+    typeof value.name === "string" &&
+    (typeof value.language === "string" || value.language === null) &&
+    typeof value.commits === "number"
   );
 };
+
 const isYear = (value: unknown): value is Year => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const year = value as Year;
-
   return (
-    typeof year.login === "string" &&
-    Array.isArray(year.days) &&
-    year.days.every(isDay) &&
-    Array.isArray(year.repos) &&
-    year.repos.every(isRepo)
+    typeof value.login === "string" &&
+    Array.isArray(value.days) &&
+    value.days.every(isDay) &&
+    Array.isArray(value.repos) &&
+    value.repos.every(isRepo)
   );
 };
+
 const isSavedYear = (value: unknown): value is SavedYear => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const saved = value as SavedYear;
-
   return (
-    isYear(saved.year) &&
-    typeof saved.savedAt === "string" &&
-    Number.isFinite(Date.parse(saved.savedAt))
+    isYear(value.year) &&
+    typeof value.savedAt === "string" &&
+    Number.isFinite(Date.parse(value.savedAt))
   );
 };
+
 export const parseSaved = (value: unknown): SavedYear[] => {
   if (!Array.isArray(value)) {
     return [];
