@@ -28,12 +28,15 @@ import { weeks } from "./domain/calendar";
 import { heatmap } from "./ui/heatmap";
 import { savedLocal } from "./data/saved-local";
 import { saveButton } from "./ui/save-button";
+import { githubFakeEmpty } from "./data/github-fake-empty";
+
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
 // GitHub-adaptern väljs med ?live, skribenten med ?ai.
 const live = new URLSearchParams(location.search).has("live");
-const github: GitHubSource = live ? githubLive : githubFake;
+const empty = new URLSearchParams(location.search).has("empty");
+const github: GitHubSource = live ? githubLive : empty ? githubFakeEmpty : githubFake;
 const ai = new URLSearchParams(location.search).has("ai");
 const writer: Writer = ai ? writerLive : writeFake;
 const saved: SavedYears = savedLocal;
@@ -102,7 +105,12 @@ saveButton(() => saved.save(year)),
 ];
 
     renderYear(app, year.login, sections);
-    setSummary(summaryElement, await writer.write(facts(year.login, stats)));
+    try {
+      setSummary(summaryElement, await writer.write(facts(year.login, stats)));
+    } catch {
+      setSummary(summaryElement, "Ingen text just nu");
+    }
+    
   } catch (error) {
     renderError(
       app,

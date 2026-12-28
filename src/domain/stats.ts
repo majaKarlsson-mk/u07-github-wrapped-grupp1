@@ -55,6 +55,6 @@ export function totalCommits(repos: Repo[]): number {
 }
 
 export function bestDay(days: Day[]): Day | undefined {
-  if (days.length === 0) return undefined;
+  if(total(days) === 0) return undefined;
   return days.reduce((max, current) => current.count > max.count ? current : max );
 }
