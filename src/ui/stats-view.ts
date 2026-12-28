@@ -20,7 +20,7 @@ export function statsSection(stats: Stats): HTMLElement {
     statCard("Commits", String(stats.commits)),
     statCard("Längsta streak", String(stats.longestStreak)),
     statCard("Bästa dag", bestDay),
-    statCard("Top 3 språk", topLanguages)
+    statCard("Topp 3 språk", topLanguages)
   );
   return section;
 }
