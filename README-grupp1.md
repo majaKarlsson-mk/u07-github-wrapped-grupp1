@@ -168,6 +168,15 @@ En nackdel med detta beslut är att `statsSection` och `facts` får hela objekte
 
 **Förvaras av:** Maja
 
+## 8 Årsvyn tar emot färdiga sektioner
+`renderYear` tar emot en lista med färdiga HTML-element (`sections`). Varje del skapar sitt eget element och main sätter ihop listan. 
+
+Vi hade kunna göra att renderYear tog emot all data och byggde alla delar själv. Men valet av sektioner gör att `renderYear` inte behöver känna till statistiken eller texten. Jag tror även att det underlättade sammarbetet, för flera personer kunde jobba med flera delar samtidigt. 
+
+En nackdel med detta beslut är att `main.ts`får lite mer kod, eftersom alla delar sätts ihop där.
+
+**Försvaras av:** Maja
+
 ## Sammanfattning
 
 Våra arkitekturella beslut bygger framför allt på följande principer:
