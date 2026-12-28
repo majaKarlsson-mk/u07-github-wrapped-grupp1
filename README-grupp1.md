@@ -153,6 +153,15 @@ Ansvarar för presentationen:
 
 UI-komponenten får färdigberäknade veckor och ett maxvärde som argument.
 
+## 7. Ett gemensamt Stats-objekt
+Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedfan till `statsSection(stats)` och `facts(login, stats)`. 
+
+Till en början tänkte vi först skicka resultatet av varje funktion som räknar ut siffrorna i `renderYear`. Tex `renderYear(app, login, total(year.days), ...)`. Vi valde att samla allt i ett objekt eftersom siffrorna då räknas ut en gång. Det gör att korten och texten frpn modellen bygger på samma värde. Det ger också varje siffra (värde) ett eget namn vilket gör det enklare att hålla koll på. En ny siffra kan också läggas till i stats utan att funktionernas parametrar behöver ändras. 
+
+En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder. 
+
+**Förvaras av:** Maja
+
 **Varför?**
 
 Genom att skilja beräkningarna från presentationen kan kalenderlogiken testas och återanvändas utan att vara beroende av DOM eller HTML.
