@@ -1,4 +1,216 @@
+# Året i kod
 
+## Om projektet
+
+Året i kod är en webbapplikation som hämtar och presenterar statistik från ett GitHub-konto. Användaren kan välja ett GitHub-användarnamn och få en sammanställning av sin aktivitet under året.
+
+Appen presenterar bland annat antal bidrag, längsta sammanhängande svit, bästa dag och mest använda programmeringsspråk. En text genereras också med hjälp av en AI-modell och baseras på årets statistik.
+
+Det går att spara ett år och senare se sina sparade år.
+
+## Funktioner
+
+- Visa GitHub-statistik för ett valt användarnamn och år.
+- Visa antal bidrag, längsta svit, bästa dag och mest använda språk.
+- Generera en personlig text baserad på statistiken.
+- Spara år och visa tidigare sparade år.
+- Hantera ogiltiga användarnamn, användare som inte finns och okända adresser.
+- Visa statistiken även om AI-modellen inte kan generera någon text.
+- Växla mellan fejkad och riktig GitHub-data.
+
+## Tekniker och verktyg
+
+Projektet använder:
+
+- **TypeScript** – programmeringsspråk med statisk typkontroll.
+- **Vite** – utvecklingsserver och byggverktyg.
+- **Node.js och npm** – används för att köra utvecklingsverktyg och hantera paket.
+- **ESLint** – kontrollerar kodens kvalitet.
+- **Netlify Functions** – hanterar anrop till externa tjänster på serversidan.
+- **GitHub GraphQL API** – används för att hämta GitHub-statistik.
+- **OpenRouter** – används för att kommunicera med AI-modellen.
+- **localStorage** – används för att spara användarens sparade år i webbläsaren.
+
+Projektet använder inget JavaScript-ramverk eller bibliotek i webbläsaren. Appen och dess router är skrivna i TypeScript.
+
+## Fejkad och riktig GitHub-data
+
+Projektet har två olika adapters för att hämta GitHub-data:
+
+- `githubFake` – använder fejkad data.
+- `githubLive` – hämtar riktig data från GitHub via vår Netlify Function.
+
+Som standard använder appen den fejkade adaptern. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
+
+För att använda riktig GitHub-data lägger man till URL-parametern `?live` före routerns hash.
+
+**Fejkad data:**
+
+```text
+http://localhost:5173/#/u/USERNAME
+```
+
+**Riktig GitHub-data:**
+
+```text
+http://localhost:5173/?live#/u/USERNAME
+```
+
+Byt ut `USERNAME` mot det GitHub-användarnamn som ska visas.
+
+På så sätt kan vi testa appen med både fejkad och riktig data utan att behöva ändra koden.
+
+## Köra projektet lokalt
+
+### Förutsättningar
+
+Du behöver ha Node.js och npm installerat på datorn.
+
+### Installera projektet
+
+Klona repot från GitHub och öppna projektmappen i VS Code.
+
+Installera projektets beroenden:
+
+```bash
+npm install
+```
+
+### Miljövariabler
+
+Kopiera filen `.env.example` och döp kopian till `.env`.
+
+Fyll i dina egna API-nycklar:
+
+```env
+GITHUB_TOKEN=
+OPENROUTER_API_KEY=
+```
+
+- `GITHUB_TOKEN` används för att hämta data från GitHub.
+- `OPENROUTER_API_KEY` används för att kommunicera med AI-modellen.
+
+API-nycklarna ska inte checkas in i Git eller exponeras i webbläsaren. Därför används inga `VITE_`-prefix på dessa variabler.
+
+### Starta appen - OSÄKER PÅ DENNA BIT MÅSTE KOLLA ATT DETTA STÄMMER
+
+Starta projektet lokalt med Netlify CLI:
+
+```bash
+npx netlify-cli dev
+```
+
+Det startar den lokala utvecklingsmiljön och gör det möjligt att använda både appen och dess serverless-funktioner.
+
+Öppna adressen som visas i terminalen för att använda appen i webbläsaren.
+
+## Kontrollera och bygga projektet
+
+### Kontrollera koden
+
+Kör:
+
+```bash
+npm run check
+```
+
+Kommandot kontrollerar TypeScript och ESLint.
+
+### Kontrollera enbart ESLint
+
+```bash
+npm run lint
+```
+
+### Bygga projektet
+
+```bash
+npm run build
+```
+
+Kommandot kontrollerar TypeScript och bygger sedan appen med Vite.
+
+Den färdiga versionen skapas i mappen `dist`.
+
+## Testning och felsökning
+
+Vi använder både automatiska kontroller och manuell testning i webbläsaren.
+
+### Automatisk kontroll
+
+Vi kör `npm run check` för att kontrollera TypeScript och ESLint och upptäcka typfel och andra kodproblem.
+
+### Testning med DevTools
+
+Vi använder webbläsarens Developer Tools (DevTools) för att undersöka och felsöka appen.
+
+DevTools öppnas med `F12` eller `Ctrl + Shift + I`.
+
+Vi använder bland annat:
+
+- **Console:** för att testa funktioner direkt och upptäcka felmeddelanden.
+- **Network:** för att undersöka API-anrop, adresser, statuskoder och svar från servern.
+- **Elements:** för att inspektera HTML och CSS.
+- **Sources:** för att undersöka koden och sätta brytpunkter (breakpoints).
+
+### Testa funktioner i Console
+
+Vi har använt Console för att importera och testa funktioner direkt i webbläsaren.
+
+Ett exempel är `parseYear`:
+
+```javascript
+const { parseYear } = await import("/src/data/parse-github.ts");
+
+parseYear({});
+```
+
+Genom att skicka in ett tomt objekt kunde vi undersöka hur funktionen hanterar data som saknar förväntad information.
+
+Funktionen kontrollerar att GitHub-datan har rätt struktur innan den omvandlas till projektets egna typer. Om information saknas eller har fel typ kastas ett felmeddelande.
+
+Vi har även testat heatmapens funktion `level()` genom att anropa den med olika värden för att kontrollera att bidragsantalet översätts till rätt färgnivå.
+
+### Undersöka API-anrop i Network
+
+Vi har använt Network för att undersöka hur appen kommunicerar med våra API-endpoints.
+
+Ett exempel är anropet:
+
+```text
+/api/github?login=...
+```
+
+Där kunde vi undersöka anropet och kontrollera att det skickades till rätt endpoint och hanterades av vår Netlify Function.
+
+Vi har även undersökt hur anropen går vidare till externa tjänster och hur svaren kommer tillbaka till appen.
+
+### Testa blockerade nätverksanrop
+
+Vi har använt funktionen **Block request URL** i Network-panelen för att testa hur appen reagerar när ett nätverksanrop blockeras.
+
+Genom att högerklicka på ett API-anrop och välja Block request URL kunde vi blockera anropet och undersöka hur appen hanterade situationen när den inte kunde hämta data från API:et.
+
+Det gjorde det möjligt att testa felhanteringen vid nätverksproblem.
+
+
+## Publicering
+
+Appen publiceras på Netlify.
+
+Netlify bygger projektet med:
+
+```bash
+npm run build
+```
+
+Den färdiga appen publiceras från mappen `dist`.
+
+API-nycklarna läggs in som Environment Variables i Netlifys projektinställningar. De ska inte lagras i GitHub eller finnas med i den byggda klientkoden.
+
+API-anrop till `/api/github` och `/api/summary` skickas vidare till respektive Netlify Function enligt konfigurationen i `netlify.toml`.
+
+**Publicerad app:** [Lägg till länken här]
 
 
 
