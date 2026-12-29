@@ -2,7 +2,7 @@
 
 ## Om projektet
 
-Året i kod är en webbapplikation som hämtar och presenterar statistik från ett GitHub-konto. Användaren kan välja ett GitHub-användarnamn och få en sammanställning av sin aktivitet under året.
+Året i kod är en webbapplikation som hämtar och presenterar statistik från ett GitHub-konto. Användaren kan välja ett GitHub-användarnamn och få en sammanställning av kontots aktivitet under året.
 
 Appen presenterar bland annat antal bidrag, längsta sammanhängande svit, bästa dag och mest använda programmeringsspråk. En text genereras också med hjälp av en AI-modell och baseras på årets statistik.
 
@@ -10,7 +10,7 @@ Det går att spara ett år och senare se sina sparade år.
 
 ## Funktioner
 
-- Visa GitHub-statistik för ett valt användarnamn och år.
+- Visa GitHub-statistik för ett valt användarnamn.
 - Visa antal bidrag, längsta svit, bästa dag och mest använda språk.
 - Generera en personlig text baserad på statistiken.
 - Spara år och visa tidigare sparade år.
@@ -33,16 +33,15 @@ Projektet använder:
 
 Projektet använder inget JavaScript-ramverk eller bibliotek i webbläsaren. Appen och dess router är skrivna i TypeScript.
 
-## Fejkad och riktig GitHub-data
+## Fejkad och riktig data
 
-Projektet har två olika adapters för att hämta GitHub-data:
+Projektet har tre olika adapters för att hämta GitHub-data:
 
 - `githubFake` – använder fejkad data.
-- `githubLive` – hämtar riktig data från GitHub via vår Netlify Function.
+- `githubFakeEmpty` – ger ett år helt utan bidrag, så att vi kan testa hur appen ser ut om det saknas aktivitet på kontot. Detta väljs med `?empty` i urlen. 
+- `githubLive` – hämtar riktig data från GitHub via vår Netlify Function. Väljs med `?live`.
 
 Som standard använder appen den fejkade adaptern. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
-
-För att använda riktig GitHub-data lägger man till URL-parametern `?live` före routerns hash.
 
 **Fejkad data:**
 
@@ -59,6 +58,19 @@ http://localhost:5173/?live#/u/USERNAME
 Byt ut `USERNAME` mot det GitHub-användarnamn som ska visas.
 
 På så sätt kan vi testa appen med både fejkad och riktig data utan att behöva ändra koden.
+
+**AI-genererad tex:**
+
+Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai`för att få en text med AI-modellen:
+
+``` text
+http://localhost:5173/?ai#/u/USERNAME
+```
+**Riktig GitHub-data och AI-genererad text:**
+
+```text
+http://localhost:5173/?live&ai#/u/USERNAME
+```
 
 ## Köra projektet lokalt
 
@@ -92,17 +104,13 @@ OPENROUTER_API_KEY=
 
 API-nycklarna ska inte checkas in i Git eller exponeras i webbläsaren. Därför används inga `VITE_`-prefix på dessa variabler.
 
-### Starta appen - OSÄKER PÅ DENNA BIT MÅSTE KOLLA ATT DETTA STÄMMER
-
-Starta projektet lokalt med Netlify CLI:
+### Starta appen 
 
 ```bash
-npx netlify-cli dev
+npm run dev
 ```
 
-Det startar den lokala utvecklingsmiljön och gör det möjligt att använda både appen och dess serverless-funktioner.
-
-Öppna adressen som visas i terminalen för att använda appen i webbläsaren.
+Kommandot startar Vite, som även kör våra serverless-funktioner lokalt. Nycklarna läses från `.env`. Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`. 
 
 ## Kontrollera och bygga projektet
 
@@ -285,6 +293,7 @@ Vi använder separata adaptrar för att kunna växla mellan testdata och riktiga
 
 För GitHub använder vi:
 - `githubFake`
+- `githubFakeEmpty`
 - `githubLive`
 
 För textgenerering använder vi:
