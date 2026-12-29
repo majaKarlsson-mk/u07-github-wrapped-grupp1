@@ -1,6 +1,7 @@
 import type { SavedYear } from "../domain/ports";
 import type { Day, Repo, Year } from "../domain/year";
 import { isRecord } from "./guards";
+import { isValidLogin } from "../domain/login";
 
 const isDay = (value: unknown): value is Day => {
   if (!isRecord(value)) {
@@ -32,6 +33,7 @@ const isYear = (value: unknown): value is Year => {
 
   return (
     typeof value.login === "string" &&
+    isValidLogin(value.login) &&
     Array.isArray(value.days) &&
     value.days.every(isDay) &&
     Array.isArray(value.repos) &&
