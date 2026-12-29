@@ -4,6 +4,7 @@ import { writeFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
 import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
+import { renderSaved } from "./ui/saved-view";
 import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
 import {
   activeDays,
@@ -118,6 +119,20 @@ saveButton(() => saved.save(year)),
     );
   }
 }
+// --- Vägen "/sparade": sparade år ---
+
+function showSaved(): void {
+  const list = saved.list().map((item) => ({
+    login: item.year.login,
+    total: total(item.year.days),
+    savedAt: item.savedAt,
+  }));
+
+  renderSaved(app, list, (login) => {
+    saved.remove(login);
+    showSaved();
+  });
+}
 
 // --- Allt annat ---
 
@@ -131,6 +146,7 @@ startRouter(
   [
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
+    { path: "/sparade", view: showSaved },
   ],
   showNotFound,
 );
