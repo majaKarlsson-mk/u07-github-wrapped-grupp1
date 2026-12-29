@@ -5,6 +5,7 @@ import { writerLive } from "./data/writer-live";
 import { facts } from "./domain/facts";
 import { isValidLogin } from "./domain/login";
 import { renderSaved } from "./ui/saved-view";
+import { cachedGitHub } from "./domain/cached-github";
 import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
 import {
   activeDays,
@@ -37,10 +38,18 @@ import { githubFakeEmpty } from "./data/github-fake-empty";
 // GitHub-adaptern väljs med ?live, skribenten med ?ai.
 const live = new URLSearchParams(location.search).has("live");
 const empty = new URLSearchParams(location.search).has("empty");
-const github: GitHubSource = live ? githubLive : empty ? githubFakeEmpty : githubFake;
+
+const saved: SavedYears = savedLocal;
+
+// D5: Sparade år används som cache i en timme.
+const github: GitHubSource = cachedGitHub(
+  live ? githubLive : empty ? githubFakeEmpty : githubFake,
+  saved,
+  60 * 60 * 1000,
+);
+
 const ai = new URLSearchParams(location.search).has("ai");
 const writer: Writer = ai ? writerLive : writeFake;
-const saved: SavedYears = savedLocal;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -69,16 +78,10 @@ async function showYear(params: Params): Promise<void> {
   if (!isValidLogin(login)) return showNotFound();
 
   renderLoading(app, "Hämtar året …");
+
   try {
-const cached = saved.get(login);
+    const year = await github.getYear(login);
 
-const isFresh =
-  cached !== undefined &&
-  Date.now() - Date.parse(cached.savedAt) < 60 * 60 * 1000;
-
-const year = cached && isFresh
-  ? cached.year
-  : await github.getYear(login);
     const stats: Stats = {
       total: total(year.days),
       activeDays: activeDays(year.days),
@@ -93,25 +96,27 @@ const year = cached && isFresh
     const sections: HTMLElement[] = [
       // C: statistiken
       statsSection(stats),
+
       // A: kartan
       heatmap(
         weeks(year.days),
         Math.max(0, ...year.days.map((day) => day.count)),
       ),
+
       // B: texten från skribenten
       summaryElement,
 
-     // D: spara-knappen
-saveButton(() => saved.save(year)),
-];
+      // D: spara-knappen
+      saveButton(() => saved.save(year)),
+    ];
 
     renderYear(app, year.login, sections);
+
     try {
       setSummary(summaryElement, await writer.write(facts(year.login, stats)));
     } catch {
       setSummary(summaryElement, "Ingen text just nu");
     }
-    
   } catch (error) {
     renderError(
       app,
@@ -119,6 +124,7 @@ saveButton(() => saved.save(year)),
     );
   }
 }
+
 // --- Vägen "/sparade": sparade år ---
 
 function showSaved(): void {
@@ -140,8 +146,7 @@ function showNotFound(): void {
   renderNotFound(app);
 }
 
-// Vägarna. Routern kör vyn för den väg som matchar adressen.
-// Två vägar finns. Den tredje, sidan med de sparade åren, lägger ni till.
+// Routern kör vyn för den väg som matchar adressen.
 startRouter(
   [
     { path: "/", view: showForm },
