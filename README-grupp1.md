@@ -44,19 +44,23 @@ Som standard använder appen den fejkade adaptern. Det gör att vi kan utveckla 
 
 För att använda riktig GitHub-data lägger man till URL-parametern `?live` före routerns hash.
 
+När du startar projektet visas den lokala adressen i terminalen. Vite använder normalt port 5173, men kan välja en annan port om den redan används.
+
+Använd den adress som visas i din egen terminal. Byt ut portnumret i exemplen nedan om du får en annan port.
+
 **Fejkad data:**
 
 ```text
-http://localhost:5173/#/u/USERNAME
+http://localhost:PORT/#/u/USERNAME
 ```
 
 **Riktig GitHub-data:**
 
 ```text
-http://localhost:5173/?live#/u/USERNAME
+http://localhost:PORT/?live#/u/USERNAME
 ```
 
-Byt ut `USERNAME` mot det GitHub-användarnamn som ska visas.
+Byt ut PORT mot portnumret som visas i terminalen och  `USERNAME` mot det GitHub-användarnamn som ska visas.
 
 På så sätt kan vi testa appen med både fejkad och riktig data utan att behöva ändra koden.
 
