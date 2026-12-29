@@ -128,15 +128,15 @@ npm run dev
 
 Kommandot startar Vites utvecklingsserver. Då kan appen köras med fejkad data.
 
-För att även köra Netlify Functions lokalt använder du:
+För att även kunna använda Netlify Functions lokalt, exempelvis för att hämta riktig GitHub-data eller generera AI-text, använder du:
 
 ```bash
 npx netlify-cli dev
 ```
 
-Det startar Netlifys lokala utvecklingsmiljö, inklusive serverless-funktionerna.
+Det startar Netlifys lokala utvecklingsmiljö, som även hanterar projektets serverless-funktioner.
 
-Öppna adressen som visas i terminalen.
+Öppna adressen som visas i terminalen. Netlify använder normalt port 8888.
 
 
 ## Kontrollera och bygga projektet
