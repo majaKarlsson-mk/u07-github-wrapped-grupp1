@@ -10,7 +10,7 @@ export function facts(login: string, stats: Stats): string[] {
 
     if (stats.languages.length > 0 ) {
         const top = stats.languages.slice(0, 3).map(l => l.language).join(", ");
-        sentences.push(`${login}s mest anävnda språk var ${top}.`);
+        sentences.push(`${login}s mest använda språk var ${top}.`);
     }
 
     if (stats.bestDay) {
