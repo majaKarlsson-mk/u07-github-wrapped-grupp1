@@ -41,12 +41,11 @@ const empty = new URLSearchParams(location.search).has("empty");
 
 const saved: SavedYears = savedLocal;
 
-// D5: Sparade år används som cache i en timme.
-const github: GitHubSource = cachedGitHub(
-  live ? githubLive : empty ? githubFakeEmpty : githubFake,
-  saved,
-  60 * 60 * 1000,
-);
+// D5: Sparade år används som cache i en timme, BARA för riktig data.
+const CACHE_MAX_AGE_MS = 60 * 60 * 1000;
+const github: GitHubSource = 
+  live ? cachedGitHub(githubLive, saved, CACHE_MAX_AGE_MS)
+  : empty ? githubFakeEmpty : githubFake;
 
 const ai = new URLSearchParams(location.search).has("ai");
 const writer: Writer = ai ? writerLive : writeFake;
