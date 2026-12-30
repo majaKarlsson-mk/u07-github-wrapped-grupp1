@@ -271,3 +271,97 @@ blockquote {
   font-size: 0.75rem;
   color: var(--muted);
 }
+
+/* Navigering */
+nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+nav a {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+nav a:hover {
+  border-color: var(--accent);
+}
+
+/* Formulär */
+form {
+  gap: 1.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+main > button + a, 
+main > ul button {
+  padding: 0.5rem 1.1rem;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main > button + a {
+  display: inline-block;
+  margin-left: 1rem;
+}
+
+main > button + a:hover,
+main > ul button:hover {
+  background: var(--bg);
+}
+
+/* Sparade år */
+main > ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+main > ul li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+main > ul li:hover {
+  border-color: var(--accent);
+}
+
+main > ul li a {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+main > ul li a::after {
+  content: "›" / "";
+  margin-left: 0.5rem;
+  color: var(--muted);
+}
+
+main > ul li a:hover::after {
+  color: var(--accent);
+}
+main > ul button {
+  flex-shrink: 0;
+  color: var(--error);
+}
