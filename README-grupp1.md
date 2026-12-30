@@ -33,44 +33,60 @@ Projektet använder:
 
 Projektet använder inget JavaScript-ramverk eller bibliotek i webbläsaren. Appen och dess router är skrivna i TypeScript.
 
+
 ## Fejkad och riktig data
 
-Projektet har tre olika adapters för att hämta GitHub-data:
+Projektet har tre olika adaptrar för att hämta GitHub-data:
 
-- `githubFake` – använder fejkad data.
-- `githubFakeEmpty` – ger ett år helt utan bidrag, så att vi kan testa hur appen ser ut om det saknas aktivitet på kontot. Detta väljs med `?empty` i urlen.
-- `githubLive` – hämtar riktig data från GitHub via vår Netlify Function. Väljs med `?live`.
+- `githubFake` – använder fejkad data med bidrag och repositories.
+- `githubFakeEmpty` – använder fejkad data utan några bidrag.
+- `githubLive` – hämtar riktig data från GitHub via vår Netlify Function.
 
-Som standard använder appen den fejkade adaptern. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
+Vi skapade `githubFakeEmpty` för att kunna testa hur appen hanterar ett GitHub-år helt utan bidrag. Det gör att vi kan kontrollera att heatmapen, statistiken och övriga delar av gränssnittet fungerar även när det saknas aktivitet. Detta väljs med ?empty i URL:en.
+
+Detta gör det möjligt att testa olika scenarier utan att behöva hitta ett riktigt GitHub-konto som saknar bidrag.
+
+Som standard använder appen `githubFake`. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
+
+För att använda riktig GitHub-data lägger man till URL-parametern `?live` före routerns hash.
+
+När du startar projektet visas den lokala adressen i terminalen. Vite använder normalt port 5173, men kan välja en annan port om den redan används.
+
+Använd den adress som visas i din egen terminal. Byt ut portnumret i exemplen nedan om du får en annan port.
 
 **Fejkad data:**
 
 ```text
-http://localhost:5173/#/u/USERNAME
+http://localhost:PORT/#/u/USERNAME
+```
+
+**Fejkad data för ett helt år:**
+```text
+http://localhost:PORT/?empty#/u/USERNAME
 ```
 
 **Riktig GitHub-data:**
 
 ```text
-http://localhost:5173/?live#/u/USERNAME
+http://localhost:PORT/?live#/u/USERNAME
 ```
 
-Byt ut `USERNAME` mot det GitHub-användarnamn som ska visas.
+Byt ut PORT mot portnumret som visas i terminalen och `USERNAME` mot det GitHub-användarnamn som ska visas.
 
 På så sätt kan vi testa appen med både fejkad och riktig data utan att behöva ändra koden.
 
-**AI-genererad tex:**
+**AI-genererad text:**
 
-Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai`för att få en text med AI-modellen:
+Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai` för att få en text med AI-modellen:
 
 ```text
-http://localhost:5173/?ai#/u/USERNAME
+http://localhost:PORT/?ai#/u/USERNAME
 ```
 
 **Riktig GitHub-data och AI-genererad text:**
 
 ```text
-http://localhost:5173/?live&ai#/u/USERNAME
+http://localhost:PORT/?live&ai#/u/USERNAME
 ```
 
 ## Köra projektet lokalt
@@ -151,7 +167,7 @@ Netlify bygger projektet med:
 npm run build
 ```
 
-Den färdiga appen publiceras från mappen `dist`.
+Den färdiga appen publiceras från mappen `dist`, som skapas när bygget är klart.
 
 API-nycklarna läggs in som Environment Variables i Netlifys projektinställningar. De ska inte lagras i GitHub eller finnas med i den byggda klientkoden.
 
@@ -162,8 +178,6 @@ API-anrop till `/api/github` och `/api/summary` skickas vidare till respektive N
 # Arkitektur och designbeslut
 
 Under utvecklingen av projektet har vi gjort flera arkitekturella val för att skapa en tydlig struktur, minska beroenden mellan olika delar och göra applikationen enklare att testa, underhålla och vidareutveckla.
-
-## 1. Separation of Concerns – uppdelning av ansvar
 
 Projektet är uppdelat i tre huvudsakliga lager:
 
@@ -179,146 +193,40 @@ Exempel:
 - UI ska inte hämta data direkt från externa API:er.
 - Data ansvarar för kommunikationen med externa tjänster.
 
-**Varför?**
-
 Genom att separera ansvarsområden blir koden enklare att förstå, testa och ändra utan att förändringar i en del av applikationen påverkar andra delar i onödan.
 
-## 2. main.ts som Composition Root
+## Adaptermönster för GitHub-data
 
-`main.ts` fungerar som applikationens centrala sammansättningspunkt, även kallad Composition Root.
+Vi valde att använda en gemensam port (`GitHubSource`) med olika adaptrar för att hämta GitHub-data.
 
-Det är här de olika delarna kopplas ihop och rätt implementation väljs.
+Ett alternativ hade varit att skriva separata lösningar för testdata och riktig GitHub-data, utan ett gemensamt kontrakt.
 
-`main.ts` ansvarar bland annat för att:
+Vi valde detta för att både `githubFake`, `githubFakeEmpty` och `githubLive` följer samma port och har därför samma struktur. Det gör att vi kan byta datakälla utan att behöva ändra hur resten av appen arbetar med informationen.
 
-- Välja vilka adaptrar som ska användas.
-- Koppla samman data, domain och UI.
-- Skicka rätt beroenden till de funktioner som behöver dem.
+Vi kan använda fejkad data under utveckling och riktig data när appen körs i live-läge. Det underlättar testning och gör lösningen mer flexibel.
 
-### Alternativ vi övervägde
+En nackdel är att det krävs lite mer kod och fler filer eftersom vi behöver definiera en gemensam port och skapa separata adaptrar. För ett väldigt litet projekt hade en enklare lösning kunnat räcka.
 
-Vi diskuterade två alternativ för hur `github` och `writer` skulle deklareras i `main.ts`.
+**Försvaras av:** Johanna
 
-**Alternativ 1 – Behålla dubbla deklarationer**
+## Separera kalenderlogik från presentation
 
-Behålla båda deklarationsblocken för `github` och `writer`.
+Vi valde att separera beräkningarna för heatmapen från koden som skapar dess HTML-presentation.
 
-Det skulle innebära att samma variabler deklareras på flera ställen, vilket skapar onödig duplicering och risk för förvirring kring vilken implementation som faktiskt används.
+Ett alternativ hade varit att placera all logik och HTML-generering i samma fil.
 
-**Alternativ 2 – En gemensam deklaration**
+Vi valde detta för att i `domain/calendar.ts` finns funktionerna `weeks()` och `level()`. De ansvarar för att organisera årets dagar i veckor och beräkna vilken nivå varje dag ska ha utifrån antalet bidrag.
 
-Ta bort det första deklarationsblocket och behålla det andra, där valet mellan olika implementationer görs utifrån URL-parametrar.
+I `ui/heatmap.ts` skapas själva heatmapen med HTML-element och CSS-klasser.
 
-**Beslut: Alternativ 2.**
+Uppdelningen gör att vi kan ändra utseendet utan att behöva ändra beräkningarna. Vi kan också ändra beräkningslogiken utan att behöva bygga om presentationen.
 
-Vi valde att ha en gemensam deklaration av `github` och `writer` där valet av implementation görs på ett och samma ställe.
+En nackdel är att vi behöver hoppa mellan flera filer för att förstå hela heatmapen. Det kan kännas mer omständligt än att ha allt samlat på ett ställe, särskilt i ett mindre projekt.
 
-**Varför?**
+**Försvaras av:** Johanna
 
-- Undviker dubbla deklarationer.
-- Minskar risken för konflikter och förvirring.
-- Gör det tydligare vilken implementation som används.
-- Samlar valet av beroenden på ett ställe.
-- Gör det enklare att växla mellan testdata och riktiga tjänster.
-
-## 3. Adaptermönster – Fake och Live
-
-Vi använder separata adaptrar för att kunna växla mellan testdata och riktiga externa tjänster.
-
-För GitHub använder vi:
-
-- `githubFake`
-- `githubFakeEmpty`
-- `githubLive`
-
-För textgenerering använder vi:
-
-- `writerFake`
-- `writerLive`
-
-Valet av implementation görs i `main.ts` med hjälp av URL-parametrar.
-
-Det innebär att vi kan använda testdata under utvecklingen och aktivera riktiga tjänster när det behövs.
-
-**Varför?**
-
-- Vi kan utveckla och testa utan att vara beroende av externa API:er.
-- Det blir enklare att felsöka.
-- Vi kan testa olika delar av applikationen oberoende av externa tjänster.
-- Vi kan byta implementation utan att behöva ändra den kod som använder adaptern.
-
-## 4. Gemensam isRecord() – Type Guard
-
-Vi använder en gemensam funktion `isRecord()` i `guards.ts` för att kontrollera om ett okänt värde är ett objekt.
-
-```ts
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-```
-
-Funktionen används när vi behöver kontrollera data vars struktur vi inte kan lita på, exempelvis svar från externa API:er.
-
-### Alternativ vi övervägde
-
-Vi hade tidigare en egen objektkontroll direkt i `github-live.ts`.
-
-I stället för att behålla den separata kontrollen valde vi att återanvända projektets gemensamma `isRecord()` från `guards.ts`.
-
-**Varför?**
-
-- Undviker duplicerad kod.
-- Ger ett gemensamt sätt att kontrollera objekt.
-- Gör koden mer konsekvent.
-- Gör det enklare att underhålla och återanvända typkontroller.
-
-Returtypen `value is Record<string, unknown>` gör dessutom att TypeScript förstår att värdet är ett objekt med strängbaserade nycklar efter att kontrollen har passerat.
-
-## 5. Validering av extern data
-
-Data från externa API:er behandlas som `unknown` innan den har validerats.
-
-Vi utgår alltså inte från att data automatiskt har rätt struktur eller datatyper bara för att API-anropet lyckades.
-
-I GitHub-integrationen ansvarar `parseYear()` för att kontrollera och omvandla den externa datan till applikationens egna typer.
-
-**Varför?**
-
-- Extern data kan ha felaktigt eller oväntat innehåll.
-- TypeScript kan inte garantera strukturen på data från ett API.
-- Vi vill upptäcka fel innan datan används i resten av applikationen.
-- Domain och UI ska kunna arbeta med applikationens egna, validerade typer.
-
-## 6. Separation mellan kalenderlogik och presentation
-
-Heatmapen är uppdelad mellan domain och UI.
-
-**`src/domain/calendar.ts`**
-
-Ansvarar för kalenderlogiken:
-
-- Dela upp dagar i veckor.
-- Hantera veckornas start på måndag.
-- Beräkna färgnivåer utifrån antal bidrag.
-
-**`src/ui/heatmap.ts`**
-
-Ansvarar för presentationen:
-
-- Skapa HTML-element för kalendern.
-- Visa rätt färgnivå.
-- Visa datum och antal bidrag i tooltips.
-- Skapa färglegend.
-
-UI-komponenten får färdigberäknade veckor och ett maxvärde som argument.
-
-**Varför?**
-
-Genom att skilja beräkningarna från presentationen kan kalenderlogiken testas och återanvändas utan att vara beroende av DOM eller HTML.
-
-Det gör också UI-komponenten enklare eftersom den inte behöver ansvara för hur kalendern eller färgnivåerna beräknas.
-
-## 7. Ett gemensamt Stats-objekt
+## Ett gemensamt Stats-objekt
+Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedan till `statsSection(stats)` och `facts(login, stats)`. 
 
 Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedfan till `statsSection(stats)` och `facts(login, stats)`.
 
@@ -326,19 +234,18 @@ Till en början tänkte vi först skicka resultatet av varje funktion som räkna
 
 En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder.
 
-**Förvaras av:** Maja
+**Försvaras av:** Maja
 
-## 8 Årsvyn tar emot färdiga sektioner
+## Årsvyn tar emot färdiga sektioner
+`renderYear` tar emot en lista med färdiga HTML-element (`sections`). Varje del skapar sitt eget element och main sätter ihop listan. 
 
-`renderYear` tar emot en lista med färdiga HTML-element (`sections`). Varje del skapar sitt eget element och main sätter ihop listan.
-
-Vi hade kunna göra att renderYear tog emot all data och byggde alla delar själv. Men valet av sektioner gör att `renderYear` inte behöver känna till statistiken eller texten. Jag tror även att det underlättade sammarbetet, för flera personer kunde jobba med flera delar samtidigt.
+Vi hade kunnat göra att renderYear tog emot all data och byggde alla delar själv. Men valet av sektioner gör att `renderYear` inte behöver känna till statistiken eller texten. Jag tror även att det underlättade samarbetet, för flera personer kunde jobba med flera delar samtidigt. 
 
 En nackdel med detta beslut är att `main.ts`får lite mer kod, eftersom alla delar sätts ihop där.
 
 **Försvaras av:** Maja
 
-## 9. Sparade år som cache
+## Sparade år som cache
 
 Vi valde att implementera cachen som en separat funktion, `cachedGitHub`, i `domain/cached-github.ts`. Funktionen tar emot `GitHubSource` och `SavedYears` och returnerar en ny `GitHubSource`.
 
@@ -361,13 +268,13 @@ En nackdel är att användaren kan få se information som inte är helt aktuell 
 
 ## Sammanfattning
 
-Våra arkitekturella beslut bygger framför allt på följande principer:
+Vår arkitektur bygger framför allt på följande principer:
 
 - **Separation of Concerns:** Varje del av applikationen har ett tydligt ansvar.
 - **Composition Root:** Beroenden och implementationer kopplas ihop centralt i `main.ts`.
-- **Adaptermönster:** Vi kan växla mellan fake och live utan att ändra den kod som använder adaptrarna.
+- **Adaptermönster:** Vi kan växla mellan fejkad och riktig data utan att ändra den kod som använder porten.
 - **Återanvändbarhet:** Gemensamma funktioner som `isRecord()` används i stället för duplicerad kod.
 - **Type Safety:** Extern data behandlas som `unknown` och valideras innan den används.
 - **Separation av logik och presentation:** Beräkningar ligger i domain och visning i UI.
 
-Målet med dessa beslut är att skapa en modulär, testbar och underhållbar applikation där varje del har ett tydligt ansvar.
+Målet är att skapa en modulär, testbar och underhållbar applikation där varje del har ett tydligt ansvar.
