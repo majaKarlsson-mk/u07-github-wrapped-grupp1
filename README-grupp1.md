@@ -45,9 +45,9 @@ Vi skapade `githubFakeEmpty` för att kunna testa hur appen hanterar ett GitHub-
 
 Detta gör det möjligt att testa olika scenarier utan att behöva hitta ett riktigt GitHub-konto som saknar bidrag.
 
-Som standard använder appen `githubFake`. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
+Lokalt använder appen `githubFake` som standard. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop. Den publicerade appen använder alltid riktig GitHub-data och AI-genererad text, om man inte lägger till `?empty`. Då är GitHub-datan fejkad.
 
-För att använda riktig GitHub-data lägger man till URL-parametern `?live` före routerns hash.
+För att använda riktig GitHub-data lokalt lägger man till URL-parametern `?live` före routerns hash.
 
 När du startar projektet visas den lokala adressen i terminalen. Vite använder normalt port 5173, men kan välja en annan port om den redan används.
 
@@ -59,7 +59,7 @@ Använd den adress som visas i din egen terminal. Byt ut portnumret i exemplen n
 http://localhost:PORT/#/u/USERNAME
 ```
 
-**Fejkad data för ett helt år:**
+**Fejkad data för ett år utan bidrag:**
 ```text
 http://localhost:PORT/?empty#/u/USERNAME
 ```
@@ -76,7 +76,7 @@ På så sätt kan vi testa appen med både fejkad och riktig data utan att behö
 
 **AI-genererad text:**
 
-Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai` för att få en text med AI-modellen:
+Lokalt kommer texten om året från en "fejkad skribent" som standard. Lägg till `?ai` för att få en text med AI-modellen:
 
 ```text
 http://localhost:PORT/?ai#/u/USERNAME
