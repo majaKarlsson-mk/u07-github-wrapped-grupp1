@@ -173,7 +173,7 @@ API-nycklarna läggs in som Environment Variables i Netlifys projektinställning
 
 API-anrop till `/api/github` och `/api/summary` skickas vidare till respektive Netlify Function enligt konfigurationen i `netlify.toml`.
 
-**Publicerad app:** [Lägg till länken här]
+**Publicerad app:** https://github-wrapped-grupp1.netlify.app/
 
 # Arkitektur och designbeslut
 
