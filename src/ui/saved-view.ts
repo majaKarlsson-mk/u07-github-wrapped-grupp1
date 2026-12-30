@@ -1,3 +1,5 @@
+import { text, link } from "./components";
+
 type SavedRow = {
   login: string;
   total: number;
@@ -9,16 +11,13 @@ export function renderSaved(
   list: SavedRow[],
   onRemove: (login: string) => void,
 ): void {
-  root.replaceChildren();
-
-  const heading = document.createElement("h1");
-  heading.textContent = "Sparade år";
-  root.append(heading);
+  root.replaceChildren(text("h1", "Sparade år"));
 
   if (list.length === 0) {
-    const message = document.createElement("p");
-    message.textContent = "Inga sparade år än";
-    root.append(message);
+    root.append(
+      text("p", "Inga sparade år än"),
+      link("Till startsidan", "#/"),
+    );
     return;
   }
 
@@ -27,16 +26,15 @@ export function renderSaved(
   for (const item of list) {
     const li = document.createElement("li");
 
-    const link = document.createElement("a");
-    link.href = `#/u/${encodeURIComponent(item.login)}`;
-
     const date = new Date(item.savedAt).toLocaleDateString(
       "sv-SE",
       { day: "numeric", month: "short" },
     );
 
-    link.textContent =
-      `${item.login} · ${item.total} bidrag · sparad ${date}`;
+    const userLink = link(
+      `${item.login} · ${item.total} bidrag · sparad ${date}`,
+      `#/u/${encodeURIComponent(item.login)}`,
+    );
 
     const button = document.createElement("button");
     button.type = "button";
@@ -46,7 +44,7 @@ export function renderSaved(
       onRemove(item.login);
     });
 
-    li.append(link, button);
+    li.append(userLink, button);
     ul.append(li);
   }
 
