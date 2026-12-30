@@ -26,7 +26,6 @@ Projektet använder:
 - **Vite** – utvecklingsserver och byggverktyg.
 - **Node.js och npm** – används för att köra utvecklingsverktyg och hantera paket.
 - **ESLint** – kontrollerar kodens kvalitet.
-- **Netlify Functions** – hanterar anrop till externa tjänster på serversidan.
 - **GitHub GraphQL API** – används för att hämta GitHub-statistik.
 - **OpenRouter** – används för att kommunicera med AI-modellen.
 - **localStorage** – används för att spara användarens sparade år i webbläsaren.
@@ -42,7 +41,7 @@ Projektet har tre olika adaptrar för att hämta GitHub-data:
 - `githubFakeEmpty` – använder fejkad data utan några bidrag.
 - `githubLive` – hämtar riktig data från GitHub via vår Netlify Function.
 
-Vi skapade `githubFakeEmpty` för att kunna testa hur appen hanterar ett GitHub-år helt utan bidrag. Det gör att vi kan kontrollera att heatmapen, statistiken och övriga delar av gränssnittet fungerar även när det saknas aktivitet. Detta väljs med ?empty i URL:en.
+Vi skapade `githubFakeEmpty` för att kunna testa hur appen hanterar ett GitHub-år helt utan bidrag. Det gör att vi kan kontrollera att heatmapen, statistiken och övriga delar av gränssnittet fungerar även när det saknas aktivitet. Detta väljs genom att lägga till URL-parametern ?empty i adressen.
 
 Detta gör det möjligt att testa olika scenarier utan att behöva hitta ett riktigt GitHub-konto som saknar bidrag.
 
@@ -89,6 +88,88 @@ http://localhost:PORT/?ai#/u/USERNAME
 http://localhost:PORT/?live&ai#/u/USERNAME
 ```
 
+## Routes
+
+Applikationen använder hash-baserad routing och har tre huvudsakliga routes:
+
+- `/#/` – Visar formuläret där användaren kan ange ett GitHub-användarnamn.
+- `/#/u/:login` – Visar användarens årssammanfattning med statistik, aktivitetskalender och genererad text. `:login` ersätts med användarens GitHub-användarnamn.
+- `/#/sparade` – Visar alla år som användaren har sparat. Här kan användaren även ta bort sparade år.
+
+Sparade år lagras i webbläsarens `localStorage` och finns kvar även efter att sidan laddas om.
+
+
+## Projektstruktur
+
+Projektet är uppdelat i tre huvudsakliga lager: `domain`, `data` och `ui`. Dessutom finns serverless-funktionerna i `netlify/functions`.
+
+```text
+u07-github-wrapped/
+├── docs/
+│   ├── felsokning.md
+│   ├── funktionerna.md
+│   ├── kom-igang.md
+│   ├── projekt-plan.md
+│   ├── routern.md
+│   ├── uppgift.md
+│   └── vyer.md
+├── netlify/
+│   └── functions/
+│       ├── github.ts
+│       └── summary.ts
+├── src/
+│   ├── data/
+│   │   ├── github-fake-empty.ts
+│   │   ├── github-fake-year.ts
+│   │   ├── github-fake.ts
+│   │   ├── github-live.ts
+│   │   ├── guards.ts
+│   │   ├── parse-github.ts
+│   │   ├── parse-saved.ts
+│   │   ├── saved-local.ts
+│   │   ├── writer-fake.ts
+│   │   └── writer-live.ts
+│   ├── domain/
+│   │   ├── cached-github.ts
+│   │   ├── calendar.ts
+│   │   ├── facts.ts
+│   │   ├── login.ts
+│   │   ├── ports.ts
+│   │   ├── stats.ts
+│   │   └── year.ts
+│   ├── ui/
+│   │   ├── components.ts
+│   │   ├── heatmap.ts
+│   │   ├── render.ts
+│   │   ├── router.ts
+│   │   ├── save-button.ts
+│   │   ├── saved-view.ts
+│   │   ├── stats-view.ts
+│   │   └── summary.ts
+│   ├── main.ts
+│   └── style.css
+├── .env.example
+├── .gitignore
+├── eslint.config.js
+├── index.html
+├── netlify.toml
+├── package-lock.json
+├── package.json
+├── README-grupp1.md
+├── README.md
+├── tsconfig.json
+└── vite.config.ts
+```
+
+## Begränsningar
+
+Det finns några begränsningar i hur statistiken hämtas och presenteras:
+
+- **Programmeringsspråk:** Språkstatistiken baseras på varje repositories huvudsakliga programmeringsspråk enligt GitHub, inte på en sammanräkning av alla filer i repot.
+- **Antal repositories:** Commit-statistiken hämtas från högst 25 repositories.
+- **Kalenderår:** Applikationen visar statistik för kalenderåret 2026.
+
+
 ## Köra projektet lokalt
 
 ### Förutsättningar
@@ -127,7 +208,14 @@ API-nycklarna ska inte checkas in i Git eller exponeras i webbläsaren. Därför
 npm run dev
 ```
 
-Kommandot startar Vite, som även kör våra serverless-funktioner lokalt. Nycklarna läses från `.env`. Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`.
+Kommandot startar Vites utvecklingsserver. Vårt eget Vite-plugin hanterar API-anrop till `/api/github` och `/api/summary` och skickar dem vidare till motsvarande funktioner i `netlify/functions`.
+
+På så sätt kan vi använda samma funktionskod både under lokal utveckling och vid publicering på Netlify.
+
+Miljövariablerna läses från `.env` och används av funktionerna på serversidan.
+
+Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`.
+
 
 ## Kontrollera och bygga projektet
 
