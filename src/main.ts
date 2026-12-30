@@ -35,8 +35,8 @@ import { githubFakeEmpty } from "./data/github-fake-empty";
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
 
-// GitHub-adaptern väljs med ?live, skribenten med ?ai.
-const live = new URLSearchParams(location.search).has("live");
+// Publicerat används riktig data och AI-text. Lokalt väljs de med ?live och ?ai.
+const live = import.meta.env.PROD || new URLSearchParams(location.search).has("live");
 const empty = new URLSearchParams(location.search).has("empty");
 
 const saved: SavedYears = savedLocal;
@@ -44,10 +44,11 @@ const saved: SavedYears = savedLocal;
 // D5: Sparade år används som cache i en timme, BARA för riktig data.
 const CACHE_MAX_AGE_MS = 60 * 60 * 1000;
 const github: GitHubSource = 
-  live ? cachedGitHub(githubLive, saved, CACHE_MAX_AGE_MS)
-  : empty ? githubFakeEmpty : githubFake;
+  empty ? githubFakeEmpty
+  : live ? cachedGitHub(githubLive, saved, CACHE_MAX_AGE_MS)
+  : githubFake;
 
-const ai = new URLSearchParams(location.search).has("ai");
+const ai = import.meta.env.PROD || new URLSearchParams(location.search).has("ai");
 const writer: Writer = ai ? writerLive : writeFake;
 
 function findApp(): HTMLElement {
