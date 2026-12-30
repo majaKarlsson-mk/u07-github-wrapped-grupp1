@@ -82,6 +82,7 @@ Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai`
 ```text
 http://localhost:PORT/?ai#/u/USERNAME
 ```
+
 **Riktig GitHub-data och AI-genererad text:**
 
 ```text
@@ -126,18 +127,7 @@ API-nycklarna ska inte checkas in i Git eller exponeras i webbläsaren. Därför
 npm run dev
 ```
 
-Kommandot startar Vites utvecklingsserver. Då kan appen köras med fejkad data.
-
-För att även kunna använda Netlify Functions lokalt, exempelvis för att hämta riktig GitHub-data eller generera AI-text, använder du:
-
-```bash
-npx netlify-cli dev
-```
-
-Det startar Netlifys lokala utvecklingsmiljö, som även hanterar projektets serverless-funktioner.
-
-Öppna adressen som visas i terminalen. Netlify använder normalt port 8888.
-
+Kommandot startar Vite, som även kör våra serverless-funktioner lokalt. Nycklarna läses från `.env`. Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`.
 
 ## Kontrollera och bygga projektet
 
@@ -185,7 +175,6 @@ API-anrop till `/api/github` och `/api/summary` skickas vidare till respektive N
 
 **Publicerad app:** [Lägg till länken här]
 
-
 # Arkitektur och designbeslut
 
 Under utvecklingen av projektet har vi gjort flera arkitekturella val för att skapa en tydlig struktur, minska beroenden mellan olika delar och göra applikationen enklare att testa, underhålla och vidareutveckla.
@@ -199,6 +188,7 @@ Projektet är uppdelat i tre huvudsakliga lager:
 Lagren har tydligt avgränsade ansvarsområden och ska inte vara beroende av varandras interna implementationer i onödan.
 
 Exempel:
+
 - Domain ska inte importera funktioner från UI eller Data.
 - UI ska inte hämta data direkt från externa API:er.
 - Data ansvarar för kommunikationen med externa tjänster.
@@ -238,9 +228,9 @@ En nackdel är att vi behöver hoppa mellan flera filer för att förstå hela h
 ## Ett gemensamt Stats-objekt
 Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedan till `statsSection(stats)` och `facts(login, stats)`. 
 
-Till en början tänkte vi först skicka resultatet av varje funktion som räknar ut siffrorna i `renderYear`. Tex `renderYear(app, login, total(year.days), ...)`. Vi valde att samla allt i ett objekt eftersom siffrorna då räknas ut en gång, och kan sedan användas till två ställen. Vilket gör att vi ej behöver upprepa uträkningarna och skicka sex separata värden till både `statsSections` och `facts`. Det ger också varje siffra (värde) ett eget namn vilket gör det enklare att hålla koll på. En ny siffra kan också läggas till i stats utan att funktionernas parametrar behöver ändras. 
+Till en början tänkte vi först skicka resultatet av varje funktion som räknar ut siffrorna i `renderYear`. Tex `renderYear(app, login, total(year.days), ...)`. Vi valde att samla allt i ett objekt eftersom siffrorna då räknas ut en gång, och kan sedan användas till två ställen. Vilket gör att vi ej behöver upprepa uträkningarna och skicka sex separata värden till både `statsSections` och `facts`. Det ger också varje siffra (värde) ett eget namn vilket gör det enklare att hålla koll på. En ny siffra kan också läggas till i stats utan att funktionernas parametrar behöver ändras.
 
-En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder. 
+En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder.
 
 **Försvaras av:** Maja
 
@@ -252,6 +242,27 @@ Vi hade kunnat göra att renderYear tog emot all data och byggde alla delar sjä
 En nackdel med detta beslut är att `main.ts`får lite mer kod, eftersom alla delar sätts ihop där.
 
 **Försvaras av:** Maja
+
+## Sparade år som cache
+
+Vi valde att implementera cachen som en separat funktion, `cachedGitHub`, i `domain/cached-github.ts`. Funktionen tar emot `GitHubSource` och `SavedYears` och returnerar en ny `GitHubSource`.
+
+### Alternativ vi övervägde
+
+Ett alternativ hade varit att lägga cachelogiken direkt i `showYear` i `main.ts`. Vi valde istället att lägga logiken i en separat funktion för att hålla ansvarsområdena åtskilda.
+
+Om ett sparat år är yngre än en timme används den sparade informationen istället för att göra ett nytt API-anrop. Om informationen är äldre hämtas ny data och det sparade året uppdateras vid en lyckad hämtning.
+
+**Varför?**
+
+- Minskar onödiga API-anrop.
+- Gör applikationen enklare att testa och underhålla.
+- `showYear` behöver inte känna till hur cachen fungerar.
+- Cachen kan tas bort eller ändras utan att påverka resten av applikationen.
+
+En nackdel är att användaren kan få se information som inte är helt aktuell under cachens giltighetstid.
+
+**Försvaras av:** Haniah
 
 ## Sammanfattning
 
