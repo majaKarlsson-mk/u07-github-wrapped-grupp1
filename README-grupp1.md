@@ -38,7 +38,7 @@ Projektet använder inget JavaScript-ramverk eller bibliotek i webbläsaren. App
 Projektet har tre olika adapters för att hämta GitHub-data:
 
 - `githubFake` – använder fejkad data.
-- `githubFakeEmpty` – ger ett år helt utan bidrag, så att vi kan testa hur appen ser ut om det saknas aktivitet på kontot. Detta väljs med `?empty` i urlen. 
+- `githubFakeEmpty` – ger ett år helt utan bidrag, så att vi kan testa hur appen ser ut om det saknas aktivitet på kontot. Detta väljs med `?empty` i urlen.
 - `githubLive` – hämtar riktig data från GitHub via vår Netlify Function. Väljs med `?live`.
 
 Som standard använder appen den fejkade adaptern. Det gör att vi kan utveckla och testa appen utan att behöva göra riktiga API-anrop.
@@ -63,9 +63,10 @@ På så sätt kan vi testa appen med både fejkad och riktig data utan att behö
 
 Texten om året kommer från en "fejkad skribent" som standard. Lägg till `?ai`för att få en text med AI-modellen:
 
-``` text
+```text
 http://localhost:5173/?ai#/u/USERNAME
 ```
+
 **Riktig GitHub-data och AI-genererad text:**
 
 ```text
@@ -104,13 +105,13 @@ OPENROUTER_API_KEY=
 
 API-nycklarna ska inte checkas in i Git eller exponeras i webbläsaren. Därför används inga `VITE_`-prefix på dessa variabler.
 
-### Starta appen 
+### Starta appen
 
 ```bash
 npm run dev
 ```
 
-Kommandot startar Vite, som även kör våra serverless-funktioner lokalt. Nycklarna läses från `.env`. Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`. 
+Kommandot startar Vite, som även kör våra serverless-funktioner lokalt. Nycklarna läses från `.env`. Öppna sedan adressen som visas i terminalen, oftast `http://localhost:5173`.
 
 ## Kontrollera och bygga projektet
 
@@ -158,13 +159,6 @@ API-anrop till `/api/github` och `/api/summary` skickas vidare till respektive N
 
 **Publicerad app:** [Lägg till länken här]
 
-
-
-
-
-
-
-
 # Arkitektur och designbeslut
 
 Under utvecklingen av projektet har vi gjort flera arkitekturella val för att skapa en tydlig struktur, minska beroenden mellan olika delar och göra applikationen enklare att testa, underhålla och vidareutveckla.
@@ -180,6 +174,7 @@ Projektet är uppdelat i tre huvudsakliga lager:
 Lagren har tydligt avgränsade ansvarsområden och ska inte vara beroende av varandras interna implementationer i onödan.
 
 Exempel:
+
 - Domain ska inte importera funktioner från UI eller Data.
 - UI ska inte hämta data direkt från externa API:er.
 - Data ansvarar för kommunikationen med externa tjänster.
@@ -195,6 +190,7 @@ Genom att separera ansvarsområden blir koden enklare att förstå, testa och ä
 Det är här de olika delarna kopplas ihop och rätt implementation väljs.
 
 `main.ts` ansvarar bland annat för att:
+
 - Välja vilka adaptrar som ska användas.
 - Koppla samman data, domain och UI.
 - Skicka rätt beroenden till de funktioner som behöver dem.
@@ -230,11 +226,13 @@ Vi valde att ha en gemensam deklaration av `github` och `writer` där valet av i
 Vi använder separata adaptrar för att kunna växla mellan testdata och riktiga externa tjänster.
 
 För GitHub använder vi:
+
 - `githubFake`
 - `githubFakeEmpty`
 - `githubLive`
 
 För textgenerering använder vi:
+
 - `writerFake`
 - `writerLive`
 
@@ -255,7 +253,7 @@ Vi använder en gemensam funktion `isRecord()` i `guards.ts` för att kontroller
 
 ```ts
 export function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null;
 }
 ```
 
@@ -298,6 +296,7 @@ Heatmapen är uppdelad mellan domain och UI.
 **`src/domain/calendar.ts`**
 
 Ansvarar för kalenderlogiken:
+
 - Dela upp dagar i veckor.
 - Hantera veckornas start på måndag.
 - Beräkna färgnivåer utifrån antal bidrag.
@@ -305,6 +304,7 @@ Ansvarar för kalenderlogiken:
 **`src/ui/heatmap.ts`**
 
 Ansvarar för presentationen:
+
 - Skapa HTML-element för kalendern.
 - Visa rätt färgnivå.
 - Visa datum och antal bidrag i tooltips.
@@ -319,22 +319,45 @@ Genom att skilja beräkningarna från presentationen kan kalenderlogiken testas 
 Det gör också UI-komponenten enklare eftersom den inte behöver ansvara för hur kalendern eller färgnivåerna beräknas.
 
 ## 7. Ett gemensamt Stats-objekt
-Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedfan till `statsSection(stats)` och `facts(login, stats)`. 
 
-Till en början tänkte vi först skicka resultatet av varje funktion som räknar ut siffrorna i `renderYear`. Tex `renderYear(app, login, total(year.days), ...)`. Vi valde att samla allt i ett objekt eftersom siffrorna då räknas ut en gång, och kan sedan användas till två ställen. Vilket gör att vi ej behöver upprepa uträkningarna och skicka sex separata värden till både `statsSections` och `facts`. Det ger också varje siffra (värde) ett eget namn vilket gör det enklare att hålla koll på. En ny siffra kan också läggas till i stats utan att funktionernas parametrar behöver ändras. 
+Statistiken räknas fram med rena funktioner i `domain/stats.ts`. `main.ts` samlar sedan resultaten i ett objekt av typen `Stats`. Objektet skickas sedfan till `statsSection(stats)` och `facts(login, stats)`.
 
-En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder. 
+Till en början tänkte vi först skicka resultatet av varje funktion som räknar ut siffrorna i `renderYear`. Tex `renderYear(app, login, total(year.days), ...)`. Vi valde att samla allt i ett objekt eftersom siffrorna då räknas ut en gång, och kan sedan användas till två ställen. Vilket gör att vi ej behöver upprepa uträkningarna och skicka sex separata värden till både `statsSections` och `facts`. Det ger också varje siffra (värde) ett eget namn vilket gör det enklare att hålla koll på. En ny siffra kan också läggas till i stats utan att funktionernas parametrar behöver ändras.
+
+En nackdel med detta beslut är att `statsSection` och `facts` får hela objektet, och därmed kanske värden som de inte använder.
 
 **Förvaras av:** Maja
 
 ## 8 Årsvyn tar emot färdiga sektioner
-`renderYear` tar emot en lista med färdiga HTML-element (`sections`). Varje del skapar sitt eget element och main sätter ihop listan. 
 
-Vi hade kunna göra att renderYear tog emot all data och byggde alla delar själv. Men valet av sektioner gör att `renderYear` inte behöver känna till statistiken eller texten. Jag tror även att det underlättade sammarbetet, för flera personer kunde jobba med flera delar samtidigt. 
+`renderYear` tar emot en lista med färdiga HTML-element (`sections`). Varje del skapar sitt eget element och main sätter ihop listan.
+
+Vi hade kunna göra att renderYear tog emot all data och byggde alla delar själv. Men valet av sektioner gör att `renderYear` inte behöver känna till statistiken eller texten. Jag tror även att det underlättade sammarbetet, för flera personer kunde jobba med flera delar samtidigt.
 
 En nackdel med detta beslut är att `main.ts`får lite mer kod, eftersom alla delar sätts ihop där.
 
 **Försvaras av:** Maja
+
+## 9. Sparade år som cache
+
+Vi valde att implementera cachen som en separat funktion, `cachedGitHub`, i `domain/cached-github.ts`. Funktionen tar emot `GitHubSource` och `SavedYears` och returnerar en ny `GitHubSource`.
+
+### Alternativ vi övervägde
+
+Ett alternativ hade varit att lägga cachelogiken direkt i `showYear` i `main.ts`. Vi valde istället att lägga logiken i en separat funktion för att hålla ansvarsområdena åtskilda.
+
+Om ett sparat år är yngre än en timme används den sparade informationen istället för att göra ett nytt API-anrop. Om informationen är äldre hämtas ny data och det sparade året uppdateras vid en lyckad hämtning.
+
+**Varför?**
+
+- Minskar onödiga API-anrop.
+- Gör applikationen enklare att testa och underhålla.
+- `showYear` behöver inte känna till hur cachen fungerar.
+- Cachen kan tas bort eller ändras utan att påverka resten av applikationen.
+
+En nackdel är att användaren kan få se information som inte är helt aktuell under cachens giltighetstid.
+
+**Försvaras av:** Haniah
 
 ## Sammanfattning
 
